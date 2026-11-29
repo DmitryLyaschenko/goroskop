@@ -1,0 +1,377 @@
+# app/api/routes.py
+import os
+import sqlite3
+import time
+from pathlib import Path
+
+from fastapi import APIRouter, HTTPException, Depends
+from pydantic import BaseModel, Field
+from typing import Optional, Dict, Any
+from app.core.calculations import (
+    calculate_natal_chart,
+    calculate_transits,
+    calculate_compatibility,
+    calculate_sky_today,
+    calculate_period_forecast,
+    generate_chart_svg
+)
+from app.core.llm import (
+    generate_horoscope_text,
+    generate_personality_text,
+    generate_compatibility_text,
+    generate_transit_text,
+    generate_period_forecast_text,
+    generate_sky_today_text
+)
+
+router = APIRouter()
+
+# ---- История запросов (SQLite) ----
+HISTORY_DB = Path(__file__).resolve().parent.parent / "data" / "history.db"
+
+
+def init_history_db() -> None:
+    HISTORY_DB.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(HISTORY_DB) as conn:
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at REAL NOT NULL,
+                user_key TEXT NOT NULL DEFAULT '',
+                mode TEXT NOT NULL,
+                kind TEXT DEFAULT '',
+                title TEXT NOT NULL,
+                result_text TEXT,
+                svg TEXT
+            )"""
+        )
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_hist_user ON history(user_key, created_at)")
+        # Миграция: добавить колонку svg в существующую таблицу
+        cols = [r[1] for r in conn.execute("PRAGMA table_info(history)").fetchall()]
+        if "svg" not in cols:
+            conn.execute("ALTER TABLE history ADD COLUMN svg TEXT")
+
+
+def save_history(user_key: str, mode: str, kind: str, title: str, result_text: str, svg: str = "") -> None:
+    try:
+        with sqlite3.connect(HISTORY_DB) as conn:
+            conn.execute(
+                "INSERT INTO history (created_at, user_key, mode, kind, title, result_text, svg) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (time.time(), user_key or '', mode, kind or '', title, result_text, svg or ''),
+            )
+    except Exception:
+        pass
+
+
+init_history_db()
+
+# ---- Models ----
+class BirthData(BaseModel):
+    year: int = Field(..., ge=1900, le=2100)
+    month: int = Field(..., ge=1, le=12)
+    day: int = Field(..., ge=1, le=31)
+    hour: Optional[int] = Field(None, ge=0, le=23)
+    minute: Optional[int] = Field(None, ge=0, le=59)
+    timezone: str = Field("Europe/Moscow", description="IANA timezone name, e.g. Europe/Moscow")
+    latitude: Optional[float] = Field(None, ge=-90, le=90)
+    longitude: Optional[float] = Field(None, ge=-180, le=180)
+    user_key: str = Field("", max_length=100)
+
+class CompatibilityRequest(BaseModel):
+    person1: BirthData
+    person2: BirthData
+
+class TransitRequest(BaseModel):
+    birth_data: BirthData
+    target_year: int = Field(..., ge=1900, le=2100)
+    target_month: int = Field(..., ge=1, le=12)
+    target_day: int = Field(..., ge=1, le=31)
+    target_hour: Optional[int] = Field(None, ge=0, le=23)
+    target_minute: Optional[int] = Field(None, ge=0, le=59)
+
+class SkyTodayRequest(BaseModel):
+    latitude: Optional[float] = Field(None, ge=-90, le=90)
+    longitude: Optional[float] = Field(None, ge=-180, le=180)
+
+# Helper to fill missing lat/lon from timezone? We'll keep simple: use defaults if not provided.
+def _get_coords(data: BirthData) -> tuple[float, float]:
+    lat = data.latitude if data.latitude is not None else 55.7558  # Moscow default
+    lon = data.longitude if data.longitude is not None else 37.6176
+    return lat, lon
+
+# ---- Endpoints ----
+@router.post("/natal")
+async def natal(data: BirthData):
+    lat, lon = _get_coords(data)
+    chart = calculate_natal_chart(
+        year=data.year,
+        month=data.month,
+        day=data.day,
+        hour=data.hour,
+        minute=data.minute,
+        tz_name=data.timezone,
+        lat=lat,
+        lon=lon
+    )
+    # Generate text description for LLM
+    desc_parts = []
+    for planet, pdata in chart["planets"].items():
+        retro = " (R)" if pdata["retrograde"] else ""
+        desc_parts.append(f"{planet}: {pdata['longitude_str']}{retro}")
+    if chart.get("ascendant"):
+        desc_parts.append(f"Асцендент: {chart['ascendant']['longitude_str']}")
+        desc_parts.append(f"MC: {chart['mc']['longitude_str']}")
+    desc = "\n".join(desc_parts)
+    # LLM personality text
+    personality = generate_personality_text(desc)
+    # SVG chart (placeholder)
+    svg = generate_chart_svg(chart)
+    save_history(data.user_key, "natal", "", "Натальная карта", personality, svg)
+    return {
+        "chart_data": chart,
+        "description": personality,
+        "svg": svg
+    }
+
+@router.post("/compatibility")
+async def compatibility(req: CompatibilityRequest):
+    lat1, lon1 = _get_coords(req.person1)
+    lat2, lon2 = _get_coords(req.person2)
+    chart1 = calculate_natal_chart(
+        year=req.person1.year,
+        month=req.person1.month,
+        day=req.person1.day,
+        hour=req.person1.hour,
+        minute=req.person1.minute,
+        tz_name=req.person1.timezone,
+        lat=lat1,
+        lon=lon1
+    )
+    chart2 = calculate_natal_chart(
+        year=req.person2.year,
+        month=req.person2.month,
+        day=req.person2.day,
+        hour=req.person2.hour,
+        minute=req.person2.minute,
+        tz_name=req.person2.timezone,
+        lat=lat2,
+        lon=lon2
+    )
+    comp = calculate_compatibility(chart1, chart2)
+    # Build textual descriptions for LLM
+    def chart_to_text(chart):
+        lines = []
+        for p, d in chart["planets"].items():
+            lines.append(f"{p}: {d['longitude_str']} {'(R)' if d['retrograde'] else ''}")
+        if chart.get("ascendant"):
+            lines.append(f"Асцендент: {chart['ascendant']['longitude_str']}")
+            lines.append(f"MC: {chart['mc']['longitude_str']}")
+        return "\n".join(lines)
+    text1 = chart_to_text(chart1)
+    text2 = chart_to_text(chart2)
+    # Aspects summary
+    asp_lines = []
+    for asp in comp.get("planet_aspects", []):
+        asp_lines.append(f"{asp['planet1']} {asp['aspect_name']} {asp['planet2']} (угол {asp['exact_angle']:.1f}°)")
+    aspects_summary = "\n".join(asp_lines) if asp_lines else "Не найдено значимых аспектов."
+    compatibility_text = generate_compatibility_text(text1, text2, aspects_summary)
+    save_history(req.person1.user_key, "compatibility", "", "Совместимость", compatibility_text)
+    return {
+        "chart1": chart1,
+        "chart2": chart2,
+        "compatibility_data": comp,
+        "description": compatibility_text
+    }
+
+@router.post("/transit")
+async def transit(req: TransitRequest):
+    lat, lon = _get_coords(req.birth_data)
+    natal = calculate_natal_chart(
+        year=req.birth_data.year,
+        month=req.birth_data.month,
+        day=req.birth_data.day,
+        hour=req.birth_data.hour,
+        minute=req.birth_data.minute,
+        tz_name=req.birth_data.timezone,
+        lat=lat,
+        lon=lon
+    )
+    trans = calculate_transits(
+        natal_data=natal,
+        target_year=req.target_year,
+        target_month=req.target_month,
+        target_day=req.target_day,
+        target_hour=req.target_hour,
+        target_minute=req.target_minute
+    )
+    # Build descriptions
+    def chart_to_text(chart):
+        lines = []
+        planets = chart.get("planets") or chart.get("transit_planets") or {}
+        for p, d in planets.items():
+            lines.append(f"{p}: {d['longitude_str']} {'(R)' if d['retrograde'] else ''}")
+        return "\n".join(lines)
+    natal_text = chart_to_text(natal)
+    transit_text = chart_to_text(trans)
+    # Aspects summary
+    asp_lines = []
+    for asp in trans.get("aspects_to_natal", []):
+        asp_lines.append(f"{asp['transit_planet']} {asp['aspect_name']} натал.{asp['natal_planet']} (угол {asp['exact_angle']:.1f}°)")
+    aspects_summary = "\n".join(asp_lines) if asp_lines else "Не найдено значимых аспектов транзитов."
+    forecast_text = generate_transit_text(natal_text, transit_text, aspects_summary)
+    return {
+        "natal_chart": natal,
+        "transit_data": trans,
+        "description": forecast_text
+    }
+
+class SkyTodayRequest(BaseModel):
+    latitude: Optional[float] = Field(None, ge=-90, le=90)
+    longitude: Optional[float] = Field(None, ge=-180, le=180)
+    user_key: str = Field("", max_length=100)
+    # Опционально: данные рождения для персонализации «как это влияет на Вас»
+    birth_data: Optional[BirthData] = None
+
+
+@router.post("/sky_today")
+async def sky_today(req: SkyTodayRequest):
+    lat = req.latitude if req.latitude is not None else 55.7558
+    lon = req.longitude if req.longitude is not None else 37.6176
+    sky = calculate_sky_today(lat=lat, lon=lon)
+    # Build description
+    lines = []
+    for p, d in sky["planets"].items():
+        lines.append(f"{p}: {d['longitude_str']} {'(R)' if d['retrograde'] else ''}")
+    lines.append(f"Фаза Луны: {sky['moon_phase']['name']} (освещённость {sky['moon_phase']['illumination']:.0f}%)")
+
+    # Персонализация: если переданы данные рождения — добавляем транзиты к карте
+    natal_desc = ""
+    if req.birth_data is not None:
+        bd = req.birth_data
+        blat = bd.latitude if bd.latitude is not None else lat
+        blon = bd.longitude if bd.longitude is not None else lon
+        natal = calculate_natal_chart(
+            year=bd.year, month=bd.month, day=bd.day,
+            hour=bd.hour, minute=bd.minute,
+            tz_name=bd.timezone, lat=blat, lon=blon,
+        )
+        from datetime import datetime as _dt
+        now = _dt.now()
+        trans = calculate_transits(
+            natal_data=natal,
+            target_year=now.year, target_month=now.month, target_day=now.day,
+            target_hour=now.hour, target_minute=now.minute,
+        )
+        asp = [
+            f"{a['transit_planet']} {a['aspect_name']} натал.{a['natal_planet']}"
+            for a in trans.get("aspects_to_natal", [])
+        ]
+        natal_lines = "\n".join(
+            f"{p}: {d['longitude_str']}" for p, d in natal.get("planets", {}).items()
+        )
+        natal_desc = (
+            "\n\nНатальная карта:" + "\n" + natal_lines +
+            "\n\nТранзиты к натальной карте:\n" + ("\n".join(asp) if asp else "значимых аспектов нет")
+        )
+
+    sky_text = "\n".join(lines) + natal_desc
+    interpretation = generate_sky_today_text(sky_text)
+    save_history(req.user_key, "sky", "персональное" if natal_desc else "", "Небо сегодня", interpretation)
+    return {
+        "sky_data": sky,
+        "description": interpretation
+    }
+
+
+class ForecastRequest(BaseModel):
+    birth_data: BirthData
+    period: str = Field("today", pattern="^(today|tomorrow|week|month)$", description="Период: today/tomorrow/week/month")
+    kind: str = Field("общий", description="Тип: общий/любовный/деловой/здоровье")
+    user_key: str = Field("", max_length=100)
+
+
+@router.post("/forecast")
+async def forecast(req: ForecastRequest):
+    """Прогноз на период (сегодня/завтра/неделю/месяц) с типом (общий/любовный/деловой/здоровье)."""
+    from datetime import datetime as _dt, timedelta as _td
+    lat, lon = _get_coords(req.birth_data)
+    natal = calculate_natal_chart(
+        year=req.birth_data.year, month=req.birth_data.month, day=req.birth_data.day,
+        hour=req.birth_data.hour, minute=req.birth_data.minute,
+        tz_name=req.birth_data.timezone, lat=lat, lon=lon,
+    )
+    now = _dt.now()
+    # Сдвиг начала периода: сегодня / завтра
+    offset = 1 if req.period == "tomorrow" else 0
+    start = now + _td(days=offset)
+    days = {"today": 1, "tomorrow": 1, "week": 7, "month": 30}[req.period]
+    period = calculate_period_forecast(
+        natal_data=natal,
+        start_year=start.year, start_month=start.month, start_day=start.day,
+        days=days,
+    )
+
+    def chart_to_text(chart):
+        planets = chart.get("planets") or chart.get("transit_planets") or {}
+        return "\n".join(
+            f"{p}: {d['longitude_str']} {'(R)' if d['retrograde'] else ''}"
+            for p, d in planets.items()
+        )
+
+    # Собираем компактное описание периода
+    def fmt_positions(pos):
+        return ", ".join(f"{p} {d['longitude_str']}{'(R)' if d['retrograde'] else ''}" for p, d in pos.items())
+
+    aspect_lines = [
+        f"{a['date']}: {a['transit_planet']} {a['aspect_name']} натал.{a['natal_planet']}"
+        for a in period["aspects"]
+    ]
+    period_desc = (
+        f"Период: {period['start']} — {period['end']} ({days} дн.)\n"
+        f"Натальная карта:\n{chart_to_text(natal)}\n\n"
+        f"Транзиты на начало: {fmt_positions(period['planets_start'])}\n"
+        f"Транзиты на конец: {fmt_positions(period['planets_end'])}\n\n"
+        f"Ключевые аспекты периода:\n" + ("\n".join(aspect_lines) if aspect_lines else "значимых аспектов не найдено")
+    )
+    label = {"today": "сегодня", "tomorrow": "завтра", "week": "неделю", "month": "месяц"}[req.period]
+    text = generate_period_forecast_text(period_desc, req.kind, label)
+    save_history(req.user_key, f"forecast_{req.period}", req.kind, f"Гороскоп на {label} ({req.kind})", text)
+    return {
+        "period": period,
+        "kind": req.kind,
+        "description": text,
+    }
+
+
+@router.get("/history")
+async def history(user_key: str = "", days: int = 7, limit: int = 50):
+    """История запросов пользователя за N дней (свежие сверху)."""
+    cutoff = time.time() - days * 86400
+    with sqlite3.connect(HISTORY_DB) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            "SELECT id, created_at, mode, kind, title, result_text, svg FROM history "
+            "WHERE (? = '' OR user_key = ?) AND created_at >= ? "
+            "ORDER BY created_at DESC LIMIT ?",
+            (user_key, user_key, cutoff, limit),
+        ).fetchall()
+    return {
+        "items": [
+            {
+                "id": r["id"],
+                "created_at": r["created_at"],
+                "mode": r["mode"],
+                "kind": r["kind"],
+                "title": r["title"],
+                "result_text": r["result_text"],
+                "svg": r["svg"] if "svg" in r.keys() else "",
+            }
+            for r in rows
+        ]
+    }
+
+
+@router.get("/health")
+async def health():
+    return {"status": "ok"}

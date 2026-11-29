@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/api/Dockerfile
+    container_name: goroskop_api
+    restart: unless-stopped
+    env_file:
+      - ./docker/api/.env
+    volumes:
+      - ./app:/app/app
+      - data:/data
+    # API: только loopback (наружу — через nginx). Порт внутренний для web/bot
+    ports:
+      - "127.0.0.1:8000:8000"
+    mem_limit: 512m
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web/Dockerfile
+    container_name: goroskop_web
+    restart: unless-stopped
+    mem_limit: 2g
+    # Map internal port 80 to host 8081
+    ports:
+      - "127.0.0.1:8081:80"
+
+  bot:
+    build:
+      context: .
+      dockerfile: docker/bot/Dockerfile
+    container_name: goroskop_bot
+    restart: unless-stopped
+    env_file:
+      - ./docker/api/.env
+    # host 8092 (8082 занято AList)
+    ports:
+      - "127.0.0.1:8092:8080"
+
+volumes:
+  data:

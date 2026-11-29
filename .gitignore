@@ -1,0 +1,46 @@
+# Секреты — никогда
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.cache/
+
+# Сборки
+app/web/build/
+dist/
+build/
+*.egg-info/
+
+# Базы и данные
+*.db
+*.sqlite
+*.sqlite3
+data/
+*.log
+
+# Бэкапы и мусор
+*.bak
+*.bak-*
+*.backup
+*.tar.gz
+*.zip
+.DS_Store
+.vscode/
+.idea/

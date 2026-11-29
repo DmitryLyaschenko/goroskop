@@ -579,3 +579,128 @@ details summary { cursor: pointer; color: var(--accent); }
 @media print {
   .result-card { border: 1px solid #ccc; page-break-inside: auto; max-width: 100%; }
 }
+
+/* ── Группы на главной ──────────────────────────────────────────────── */
+.home-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.group {
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: var(--radius-lg, 12px);
+  overflow: hidden;
+  background: var(--surface, rgba(255, 255, 255, 0.02));
+  transition: border-color 0.18s ease;
+}
+
+.group-open {
+  border-color: var(--gold, #c8a86a);
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 1rem 1.15rem;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.group-head:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.group-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.group-title {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.1rem;
+  color: var(--cream, #f2ece0);
+}
+
+.group-note {
+  font-size: 0.82rem;
+  color: var(--text-dim, #9a958c);
+  line-height: 1.35;
+}
+
+.group-count {
+  font-size: 0.8rem;
+  color: var(--text-muted, #7d7973);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  flex-shrink: 0;
+}
+
+.group-chevron {
+  font-size: 1.1rem;
+  color: var(--gold, #c8a86a);
+  width: 1.2rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.group-tiles {
+  padding: 0 1.15rem 1.15rem;
+  margin-top: 0;
+}
+
+.history-link {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  background: transparent;
+  border: 0;
+  color: var(--text-secondary, #b5b0a7);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed var(--line, rgba(255, 255, 255, 0.2));
+}
+
+.history-link:hover {
+  color: var(--gold, #c8a86a);
+  border-bottom-color: var(--gold, #c8a86a);
+}
+
+/* ── Схема в карточке результата ────────────────────────────────────── */
+.chart-figure {
+  margin: 0 0 1.5rem;
+  text-align: center;
+}
+
+.chart-figure img {
+  max-width: 100%;
+  height: auto;
+}
+
+.result-card-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 560px) {
+  .home-groups { gap: 0.6rem; }
+  .group-head { padding: 0.85rem 0.9rem; }
+  .group-tiles { padding: 0 0.9rem 0.9rem; }
+  .group-note { font-size: 0.78rem; }
+  .result-card-actions { flex-direction: column; align-items: stretch; }
+}

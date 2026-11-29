@@ -34,3 +34,43 @@ export default function ResultCard({
     </article>
   );
 }
+
+/**
+ * Схема натальной карты. Сервер отдаёт SVG строкой в двух видах:
+ * либо готовый текст `<svg …>`, либо base64. Поддерживаем оба.
+ */
+export function ChartImage({ svg, alt = 'Натальная карта' }) {
+  if (!svg) return null;
+  const isRaw = String(svg).trim().startsWith('<svg');
+  const src = isRaw
+    ? `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
+    : `data:image/svg+xml;base64,${svg}`;
+
+  return (
+    <figure className="chart-figure">
+      <img src={src} alt={alt} loading="lazy" />
+    </figure>
+  );
+}
+
+/**
+ * Текст разбора. Абзацы разделяются пустой строкой — LLM отдаёт именно так.
+ * Первый абзац выделяется как лид, если он короткий (вводная фраза).
+ */
+export function ResultText({ text }) {
+  if (!text) return null;
+  const paragraphs = String(text)
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  return (
+    <div className="result-text">
+      {paragraphs.map((p, i) => (
+        <p key={i} className={i === 0 && p.length < 220 ? 'lead' : undefined}>
+          {p}
+        </p>
+      ))}
+    </div>
+  );
+}

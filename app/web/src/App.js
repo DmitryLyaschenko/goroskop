@@ -1,16 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import './index.css';
 
-import {
-  CITY_CACHE, TZ_BY_CC, OPTIONS, KINDS, API,
-} from './lib/cities';
-import {
-  getUserKey, gmtToTz, resolveCity, emptyPerson, maskDate, maskTime,
-} from './lib/utils';
+import { OPTIONS, KINDS, API } from './lib/cities';
+import { getUserKey, gmtToTz, resolveCity, emptyPerson } from './lib/utils';
 import { tidy } from './lib/text';
-import { svgToPng, savePdf } from './lib/export';
+import { savePdf } from './lib/export';
 import PersonFields from './components/PersonFields';
-import ResultCard from './components/ResultCard';
+import ResultCard, { ChartImage, ResultText } from './components/ResultCard';
+import HomeTiles from './components/HomeTiles';
 
 function App() {
   const [selected, setSelected] = useState(null); // id варианта
@@ -119,6 +116,21 @@ function App() {
 
   useEffect(() => { loadHistory(); }, []);
 
+  /** Подзаголовок карточки: что именно посчитано. */
+  function resultSubtitle() {
+    if (!result) return '';
+    const parts = [];
+    if (result.datetime_local) {
+      const d = String(result.datetime_local).slice(0, 16).replace('T', ' ');
+      parts.push(d);
+    }
+    if (result.houses_system) {
+      parts.push(result.houses_system === 'equal' ? 'равные дома' : 'дома Плацидуса');
+    }
+    if (result.time_known === false) parts.push('время рождения не указано');
+    return parts.join(' · ');
+  }
+
   return (
     <div className="App">
       <header className="site-header">
@@ -132,40 +144,15 @@ function App() {
       </header>
 
       <main>
-        <div className="App-header">
+        <div className="App-header no-print">
           <h1>Гороскоп</h1>
           <p>Астрологические расчёты на реальных положениях планет – простым языком.</p>
         </div>
         {!selected && !showHistory && (
-          <div className="tiles-wrap">
-            <div className="tiles">
-              {OPTIONS.filter((o) => o.group === 'period').map((o) => (
-                <button key={o.id} type="button" className="tile" onClick={() => { setSelected(o.id); setShowHistory(false); setResult(null); setError(''); }}>
-                  <span className="tile-title">{o.title}</span>
-                  <span className="tile-desc">{o.desc}</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="tiles tiles-gap">
-              {OPTIONS.filter((o) => o.id === 'sky' || o.id === 'compat').map((o) => (
-                <button key={o.id} type="button" className="tile" onClick={() => { setSelected(o.id); setShowHistory(false); setResult(null); setError(''); }}>
-                  <span className="tile-title">{o.title}</span>
-                  <span className="tile-desc">{o.desc}</span>
-                </button>
-              ))}
-              {OPTIONS.filter((o) => o.id === 'natal').map((o) => (
-                <button key={o.id} type="button" className="tile" onClick={() => { setSelected(o.id); setShowHistory(false); setResult(null); setError(''); }}>
-                  <span className="tile-title">{o.title}</span>
-                  <span className="tile-desc">{o.desc}</span>
-                </button>
-              ))}
-              <button type="button" className="tile tile-history" onClick={() => { setShowHistory(true); loadHistory(); }}>
-                <span className="tile-title">История</span>
-                <span className="tile-desc">Ваши запросы за 7 дней</span>
-              </button>
-            </div>
-          </div>
+          <HomeTiles
+            onSelect={(id) => { setSelected(id); setShowHistory(false); setResult(null); setError(''); }}
+            onHistory={() => { setShowHistory(true); loadHistory(); }}
+          />
         )}
 
         {selected && (
@@ -231,22 +218,26 @@ function App() {
         {loading && <div className="spinner-note">Обращаюсь к звёздам – это может занять некоторое время…</div>}
 
         {result && result.description && (
-          <div className="result">
-            <div className="description"><p>{tidy(result.description)}</p></div>
-            {result.svg && (
-              <div className="svg-chart">
-                {String(result.svg).trim().startsWith('<svg') ? (
-                  <img src={`data:image/svg+xml;utf8,${encodeURIComponent(result.svg)}`} alt="Натальная карта" />
-                ) : (
-                  <img src={`data:image/svg+xml;base64,${result.svg}`} alt="Натальная карта" />
-                )}
-              </div>
-            )}
-            <button type="button" className="pdf-btn"
-              onClick={() => savePdf({ svg: result.svg, text: tidy(result.description), title: option ? option.title : 'Гороскоп' })}>
-              Сохранить в PDF
-            </button>
-          </div>
+          <ResultCard
+            className="print-section"
+            title={option ? option.title : 'Гороскоп'}
+            subtitle={resultSubtitle()}
+            actions={
+              <>
+                <button type="button" className="pdf-btn"
+                  onClick={() => savePdf({ svg: result.svg, text: tidy(result.description), title: option ? option.title : 'Гороскоп' })}>
+                  Сохранить в PDF
+                </button>
+                <button type="button" className="link-btn" onClick={() => window.print()}>
+                  Печать
+                </button>
+              </>
+            }
+            footer="Толкование носит развлекательный характер и не является предсказанием"
+          >
+            <ChartImage svg={result.svg} />
+            <ResultText text={tidy(result.description)} />
+          </ResultCard>
         )}
 
         {showHistory && !selected && (

@@ -3,9 +3,11 @@ import os
 import sqlite3
 import time
 from pathlib import Path
+from datetime import date
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, HTTPException, Depends
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 from typing import Optional, Dict, Any
 from app.core.calculations import (
     calculate_natal_chart,
@@ -81,6 +83,25 @@ class BirthData(BaseModel):
     latitude: Optional[float] = Field(None, ge=-90, le=90)
     longitude: Optional[float] = Field(None, ge=-180, le=180)
     user_key: str = Field("", max_length=100)
+
+    @model_validator(mode="after")
+    def _check_real_date(self):
+        """31 февраля и прочие несуществующие даты — 422, а не 500 из datetime()."""
+        try:
+            date(self.year, self.month, self.day)
+        except ValueError:
+            raise ValueError(f"несуществующая дата: {self.day:02d}.{self.month:02d}.{self.year}")
+        return self
+
+    @field_validator("timezone")
+    @classmethod
+    def _check_timezone(cls, v: str) -> str:
+        """Неизвестная зона — 422. Молчаливый откат в UTC давал карту, сдвинутую на часы."""
+        try:
+            ZoneInfo(v)
+        except (ZoneInfoNotFoundError, ValueError, TypeError):
+            raise ValueError(f"неизвестный часовой пояс: {v!r}")
+        return v
 
 class CompatibilityRequest(BaseModel):
     person1: BirthData

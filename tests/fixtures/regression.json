@@ -1,0 +1,2740 @@
+{
+ "compat_1990_1985": {
+  "chart1_data": {
+   "datetime": "1990-05-15T14:30:00",
+   "time_known": true
+  },
+  "chart2_data": {
+   "datetime": "1985-03-20T08:15:00",
+   "time_known": true
+  },
+  "planet_aspects": [
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 54.79043877006268,
+    "orb": 5.2095612299373215,
+    "planet1": "Солнце",
+    "planet2": "Солнце"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 68.9004694932068,
+    "orb": 8.9004694932068,
+    "planet1": "Солнце",
+    "planet2": "Луна"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 176.34504395991263,
+    "orb": 3.65495604008737,
+    "planet1": "Солнце",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 156.35303468355357,
+    "orb": 6.353034683553574,
+    "planet1": "Солнце",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 140.78907100884936,
+    "orb": 9.210928991150638,
+    "planet1": "Солнце",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 159.9199656761485,
+    "orb": 9.919965676148507,
+    "planet1": "Солнце",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 3.329616321354102,
+    "orb": 3.329616321354102,
+    "planet1": "Солнце",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 3.7873189766063504,
+    "orb": 3.7873189766063504,
+    "planet1": "Солнце",
+    "planet2": "ASC"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 122.06568586639457,
+    "orb": 2.065685866394574,
+    "planet1": "Солнце",
+    "planet2": "MC"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 63.15524810142455,
+    "orb": 3.1552481014245473,
+    "planet1": "Луна",
+    "planet2": "Солнце"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 80.88967923677546,
+    "orb": 9.110320763224536,
+    "planet1": "Луна",
+    "planet2": "Меркурий"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 85.0504973897173,
+    "orb": 4.949502610282707,
+    "planet1": "Луна",
+    "planet2": "Венера"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 97.24052111013293,
+    "orb": 7.240521110132931,
+    "planet1": "Луна",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 58.399357088425404,
+    "orb": 1.600642911574596,
+    "planet1": "Луна",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 82.13434745236427,
+    "orb": 7.865652547635733,
+    "planet1": "Луна",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 114.61607055013314,
+    "orb": 5.383929449866855,
+    "planet1": "Луна",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 121.73300584809357,
+    "orb": 1.733005848093569,
+    "planet1": "Луна",
+    "planet2": "ASC"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 4.119998994907348,
+    "orb": 4.119998994907348,
+    "planet1": "Луна",
+    "planet2": "MC"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 52.58474650730744,
+    "orb": 7.415253492692557,
+    "planet1": "Меркурий",
+    "planet2": "Луна"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 4.3894427754549525,
+    "orb": 4.3894427754549525,
+    "planet1": "Меркурий",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 89.19030687823971,
+    "orb": 0.8096931217602901,
+    "planet1": "Меркурий",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 124.47334802295,
+    "orb": 4.473348022950006,
+    "planet1": "Меркурий",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 176.2356886620479,
+    "orb": 3.7643113379521083,
+    "planet1": "Меркурий",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 4.532816113965723,
+    "orb": 4.532816113965723,
+    "planet1": "Венера",
+    "planet2": "Меркурий"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 63.917206115461624,
+    "orb": 3.9172061154616244,
+    "planet1": "Венера",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 114.7642109348761,
+    "orb": 5.235789065123896,
+    "planet1": "Венера",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 80.47686211771713,
+    "orb": 9.523137882282867,
+    "planet1": "Венера",
+    "planet2": "MC"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 2.852049729801024,
+    "orb": 2.852049729801024,
+    "planet1": "Марс",
+    "planet2": "Луна"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 90.3046149201478,
+    "orb": 0.3046149201477988,
+    "planet1": "Марс",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 62.718803442051694,
+    "orb": 2.718803442051694,
+    "planet1": "Марс",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 69.83573874001212,
+    "orb": 9.835738740012118,
+    "planet1": "Марс",
+    "planet2": "ASC"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 56.0172661029888,
+    "orb": 3.982733897011201,
+    "planet1": "Марс",
+    "planet2": "MC"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 99.9844551372583,
+    "orb": 9.984455137258294,
+    "planet1": "Юпитер",
+    "planet2": "Солнце"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 114.09448586040241,
+    "orb": 5.905514139597585,
+    "planet1": "Юпитер",
+    "planet2": "Луна"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 82.25002400190738,
+    "orb": 7.749975998092623,
+    "planet1": "Юпитер",
+    "planet2": "Меркурий"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 65.89918212854995,
+    "orb": 5.899182128549953,
+    "planet1": "Юпитер",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 150.70004623133468,
+    "orb": 0.7000462313346816,
+    "planet1": "Юпитер",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 174.01691262395502,
+    "orb": 5.983087376044978,
+    "planet1": "Юпитер",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 114.72594930895288,
+    "orb": 5.2740506910471225,
+    "planet1": "Юпитер",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 64.29491757308301,
+    "orb": 4.294917573083012,
+    "planet1": "Сатурн",
+    "planet2": "Солнце"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 50.18488684993889,
+    "orb": 9.815113150061109,
+    "planet1": "Сатурн",
+    "planet2": "Луна"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 82.02934870843393,
+    "orb": 7.970651291566071,
+    "planet1": "Сатурн",
+    "planet2": "Меркурий"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 86.19016686137576,
+    "orb": 3.809833138624242,
+    "planet1": "Сатурн",
+    "planet2": "Венера"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 57.25968761676694,
+    "orb": 2.7403123832330607,
+    "planet1": "Сатурн",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 115.75574002179161,
+    "orb": 4.24425997820839,
+    "planet1": "Сатурн",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 122.87267531975203,
+    "orb": 2.872675319752034,
+    "planet1": "Сатурн",
+    "planet2": "ASC"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 2.9803295232488836,
+    "orb": 2.9803295232488836,
+    "planet1": "Сатурн",
+    "planet2": "MC"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 80.35996519225858,
+    "orb": 9.640034807741415,
+    "planet1": "Уран",
+    "planet2": "Солнце"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 66.24993446911446,
+    "orb": 6.249934469114464,
+    "planet1": "Уран",
+    "planet2": "Луна"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 114.44523820096694,
+    "orb": 5.554761799033059,
+    "planet1": "Уран",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 5.638667046528099,
+    "orb": 5.638667046528099,
+    "planet1": "Уран",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 64.92963036153023,
+    "orb": 4.929630361530229,
+    "planet1": "Уран",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 61.08155866837615,
+    "orb": 1.0815586683761467,
+    "planet1": "Нептун",
+    "planet2": "Луна"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 92.92602052687118,
+    "orb": 2.9260205268711843,
+    "planet1": "Нептун",
+    "planet2": "Меркурий"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 97.08683867981301,
+    "orb": 7.086838679813013,
+    "planet1": "Нептун",
+    "planet2": "Венера"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 126.65241184022887,
+    "orb": 6.652411840228865,
+    "planet1": "Нептун",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 7.916342295188372,
+    "orb": 7.916342295188372,
+    "planet1": "Нептун",
+    "planet2": "MC"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 119.26620903888525,
+    "orb": 0.7337909611147495,
+    "planet1": "Плутон",
+    "planet2": "Луна"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 151.11067089738032,
+    "orb": 1.1106708973803165,
+    "planet1": "Плутон",
+    "planet2": "Меркурий"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 155.27148905032212,
+    "orb": 5.271489050322117,
+    "planet1": "Плутон",
+    "planet2": "Венера"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 82.66064866795298,
+    "orb": 7.339351332047016,
+    "planet1": "Плутон",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 175.16293778926206,
+    "orb": 4.83706221073794,
+    "planet1": "Плутон",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 66.10099266569748,
+    "orb": 6.100992665697476,
+    "planet1": "Плутон",
+    "planet2": "MC"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 65.93738966133316,
+    "orb": 5.937389661333157,
+    "planet1": "Сев.узел",
+    "planet2": "Меркурий"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 82.28823153469057,
+    "orb": 7.711768465309433,
+    "planet1": "Сев.узел",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 2.5126325680941477,
+    "orb": 2.5126325680941477,
+    "planet1": "Сев.узел",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 53.359637387508656,
+    "orb": 6.640362612491344,
+    "planet1": "Сев.узел",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 97.08663702780657,
+    "orb": 7.0866370278065745,
+    "planet1": "Сев.узел",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 176.35299561777722,
+    "orb": 3.647004382222775,
+    "planet1": "ASC",
+    "planet2": "Луна"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 144.50853375928216,
+    "orb": 5.491466240717841,
+    "planet1": "ASC",
+    "planet2": "Меркурий"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 140.34771560634036,
+    "orb": 9.652284393659642,
+    "planet1": "ASC",
+    "planet2": "Венера"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 128.15769188592475,
+    "orb": 8.157691885924748,
+    "planet1": "ASC",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 147.0414440112905,
+    "orb": 2.9585559887094917,
+    "planet1": "ASC",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 96.194439191876,
+    "orb": 6.1944391918760005,
+    "planet1": "ASC",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 111.75840286658021,
+    "orb": 8.241597133419788,
+    "planet1": "ASC",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 52.46743955157808,
+    "orb": 7.532560448421918,
+    "planet1": "ASC",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 110.78214244592452,
+    "orb": 9.21785755407548,
+    "planet1": "ASC",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 63.21702263443086,
+    "orb": 3.2170226344308617,
+    "planet1": "MC",
+    "planet2": "Солнце"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 113.93261372850725,
+    "orb": 6.067386271492751,
+    "planet1": "MC",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 175.2283721757192,
+    "orb": 4.771627824280813,
+    "planet1": "MC",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 149.21565487321755,
+    "orb": 0.7843451267824548,
+    "planet1": "MC",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 151.49338181178032,
+    "orb": 1.4933818117803241,
+    "planet1": "MC",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 4.639264887761826,
+    "orb": 4.639264887761826,
+    "planet1": "MC",
+    "planet2": "ASC"
+   }
+  ],
+  "points_summary": {
+   "aspect_counts": {
+    "квадрат": 18,
+    "квиконс": 11,
+    "оппозиция": 6,
+    "секстиль": 21,
+    "соединение": 11,
+    "трин": 16
+   }
+  }
+ },
+ "natal_cape_town": {
+  "ascendant": {
+   "longitude": 43.103751222383686,
+   "longitude_str": "13°06' Телец"
+  },
+  "aspects": [
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 64.97323740210015,
+    "orb": 4.973237402100153,
+    "planet1": "Солнце",
+    "planet2": "Луна"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 157.93620742484615,
+    "orb": 7.936207424846145,
+    "planet1": "Солнце",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 56.477728690815525,
+    "orb": 3.5222713091844753,
+    "planet1": "Солнце",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 0.9590166196937275,
+    "orb": 0.9590166196937275,
+    "planet1": "Солнце",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 119.36274085562707,
+    "orb": 0.6372591443729334,
+    "planet1": "Солнце",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 156.38454879041828,
+    "orb": 6.384548790418279,
+    "planet1": "Луна",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 92.96297002274599,
+    "orb": 2.962970022745992,
+    "planet1": "Луна",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 112.63123099856193,
+    "orb": 7.368769001438068,
+    "planet1": "Луна",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 111.94345921143025,
+    "orb": 8.056540788569748,
+    "planet1": "Луна",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 121.45096609291568,
+    "orb": 1.450966092915678,
+    "planet1": "Луна",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 65.93225402179388,
+    "orb": 5.932254021793881,
+    "planet1": "Луна",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 175.66402174227278,
+    "orb": 4.33597825772722,
+    "planet1": "Луна",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 154.60859570546518,
+    "orb": 4.608595705465177,
+    "planet1": "Меркурий",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 63.62437549444539,
+    "orb": 3.6243754944453883,
+    "planet1": "Меркурий",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 62.93660370731371,
+    "orb": 2.936603707313708,
+    "planet1": "Меркурий",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 174.41601082106962,
+    "orb": 5.583989178930381,
+    "planet1": "Венера",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 122.1624104112581,
+    "orb": 2.1624104112580937,
+    "planet1": "Венера",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 83.43179061004983,
+    "orb": 6.5682093899501695,
+    "planet1": "Венера",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 82.74401882291815,
+    "orb": 7.25598117708185,
+    "planet1": "Венера",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 92.25152570440358,
+    "orb": 2.2515257044035764,
+    "planet1": "Венера",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 155.13653786921512,
+    "orb": 5.136537869215118,
+    "planet1": "Венера",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 63.4215787676723,
+    "orb": 3.421578767672301,
+    "planet1": "Марс",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 90.98422021101976,
+    "orb": 0.9842202110197604,
+    "planet1": "Марс",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 91.67199199815144,
+    "orb": 1.6719919981514408,
+    "planet1": "Марс",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 82.16448511666601,
+    "orb": 7.835514883333985,
+    "planet1": "Марс",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 154.40579897869208,
+    "orb": 4.405798978692076,
+    "planet1": "Юпитер",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 155.09357076582376,
+    "orb": 5.093570765823756,
+    "planet1": "Юпитер",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 145.58606388433833,
+    "orb": 4.41393611566167,
+    "planet1": "Юпитер",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 82.70105171952679,
+    "orb": 7.298948280473212,
+    "planet1": "Юпитер",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 0.6877717871316804,
+    "orb": 0.6877717871316804,
+    "planet1": "Сатурн",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 55.5187120711218,
+    "orb": 4.481287928878203,
+    "planet1": "Нептун",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 62.88501216481154,
+    "orb": 2.885012164811542,
+    "planet1": "Нептун",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 118.40372423593334,
+    "orb": 1.596275764066661,
+    "planet1": "Плутон",
+    "planet2": "Сев.узел"
+   }
+  ],
+  "datetime_local": "1988-11-03T19:20:00",
+  "houses": {
+   "house_1": {
+    "longitude": 43.103751222383686,
+    "longitude_str": "13°06' Телец"
+   },
+   "house_10": {
+    "longitude": 319.1783668613741,
+    "longitude_str": "19°10' Водолей"
+   },
+   "house_11": {
+    "longitude": 351.6647177192767,
+    "longitude_str": "21°39' Рыбы"
+   },
+   "house_12": {
+    "longitude": 19.642080046334865,
+    "longitude_str": "19°38' Овен"
+   },
+   "house_2": {
+    "longitude": 72.40893029491356,
+    "longitude_str": "12°24' Близнецы"
+   },
+   "house_3": {
+    "longitude": 104.90716452224443,
+    "longitude_str": "14°54' Рак"
+   },
+   "house_4": {
+    "longitude": 139.17836686137412,
+    "longitude_str": "19°10' Лев"
+   },
+   "house_5": {
+    "longitude": 171.66471771927672,
+    "longitude_str": "21°39' Дева"
+   },
+   "house_6": {
+    "longitude": 199.64208004633485,
+    "longitude_str": "19°38' Весы"
+   },
+   "house_7": {
+    "longitude": 223.1037512223837,
+    "longitude_str": "13°06' Скорпион"
+   },
+   "house_8": {
+    "longitude": 252.40893029491355,
+    "longitude_str": "12°24' Стрелец"
+   },
+   "house_9": {
+    "longitude": 284.90716452224444,
+    "longitude_str": "14°54' Козерог"
+   }
+  },
+  "houses_system": "placidus",
+  "julian_day_utc": 2447469.222222222,
+  "latitude": -33.92,
+  "longitude": 18.42,
+  "mc": {
+   "longitude": 319.1783668613741,
+   "longitude_str": "19°10' Водолей"
+  },
+  "planets": {
+   "Венера": {
+    "house": 5,
+    "longitude": 185.7369813794389,
+    "longitude_str": "5°44' Весы",
+    "retrograde": false,
+    "speed": 1.2111936475271525
+   },
+   "Луна": {
+    "house": 4,
+    "longitude": 156.5375409909268,
+    "longitude_str": "6°32' Дева",
+    "retrograde": false,
+    "speed": 11.778197230464377
+   },
+   "Марс": {
+    "house": 11,
+    "longitude": 0.15299220050851442,
+    "longitude_str": "0°09' Овен",
+    "retrograde": false,
+    "speed": 0.08374067212697202
+   },
+   "Меркурий": {
+    "house": 6,
+    "longitude": 205.54439649504334,
+    "longitude_str": "25°32' Весы",
+    "retrograde": false,
+    "speed": 1.5012625630161638
+   },
+   "Нептун": {
+    "house": 8,
+    "longitude": 277.9885070838425,
+    "longitude_str": "7°59' Козерог",
+    "retrograde": false,
+    "speed": 0.023971978206736137
+   },
+   "Плутон": {
+    "house": 6,
+    "longitude": 222.46979501272068,
+    "longitude_str": "12°28' Скорпион",
+    "retrograde": false,
+    "speed": 0.04049324563218322
+   },
+   "Сатурн": {
+    "house": 8,
+    "longitude": 269.16877198948873,
+    "longitude_str": "29°10' Стрелец",
+    "retrograde": false,
+    "speed": 0.09178118571670663
+   },
+   "Сев.узел": {
+    "house": 10,
+    "longitude": 340.873519248654,
+    "longitude_str": "10°52' Рыбы",
+    "retrograde": true,
+    "speed": -0.05297591494088486
+   },
+   "Солнце": {
+    "house": 6,
+    "longitude": 221.51077839302695,
+    "longitude_str": "11°30' Скорпион",
+    "retrograde": false,
+    "speed": 1.0021332145244475
+   },
+   "Уран": {
+    "house": 8,
+    "longitude": 268.48100020235705,
+    "longitude_str": "28°28' Стрелец",
+    "retrograde": false,
+    "speed": 0.04562101540539032
+   },
+   "Юпитер": {
+    "house": 1,
+    "longitude": 63.574570968180815,
+    "longitude_str": "3°34' Близнецы",
+    "retrograde": true,
+    "speed": -0.11773790108047502
+   }
+  },
+  "time_known": true,
+  "timezone": "Africa/Johannesburg",
+  "timezone_offset_hours": 2.0
+ },
+ "natal_msk_1985": {
+  "ascendant": {
+   "longitude": 58.12317269765306,
+   "longitude_str": "28°07' Телец"
+  },
+  "aspects": [
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 50.71559109407639,
+    "orb": 9.284408905923613,
+    "planet1": "Солнце",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 121.55460518984995,
+    "orb": 1.5546051898499513,
+    "planet1": "Солнце",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 85.99863223878668,
+    "orb": 4.0013677612133165,
+    "planet1": "Солнце",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 145.2895955537888,
+    "orb": 4.710404446211186,
+    "planet1": "Солнце",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 51.4608224487086,
+    "orb": 8.539177551291402,
+    "planet1": "Солнце",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 87.45256519034677,
+    "orb": 2.5474348096532253,
+    "planet1": "Луна",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 65.57085317185272,
+    "orb": 5.570853171852718,
+    "planet1": "Луна",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 4.160818152941811,
+    "orb": 4.160818152941811,
+    "planet1": "Меркурий",
+    "planet2": "Венера"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 119.29702704884184,
+    "orb": 0.7029729511581593,
+    "planet1": "Меркурий",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 143.4498544781427,
+    "orb": 6.550145521857303,
+    "planet1": "Венера",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 123.45784520178364,
+    "orb": 3.457845201783641,
+    "planet1": "Венера",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 84.80086410278477,
+    "orb": 5.199135897215228,
+    "planet1": "Марс",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 155.6398781985583,
+    "orb": 5.639878198558307,
+    "planet1": "Марс",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 120.08390524749504,
+    "orb": 0.08390524749503925,
+    "planet1": "Марс",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 179.37486856249717,
+    "orb": 0.6251314375028301,
+    "planet1": "Марс",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 94.57400445971243,
+    "orb": 4.574004459712427,
+    "planet1": "Юпитер",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 173.01542763855855,
+    "orb": 6.984572361441451,
+    "planet1": "Сатурн",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 153.0234183621995,
+    "orb": 3.023418362199493,
+    "planet1": "Уран",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 59.29096331500213,
+    "orb": 0.7090366849978693,
+    "planet1": "Нептун",
+    "planet2": "Плутон"
+   }
+  ],
+  "datetime_local": "1985-03-20T08:15:00",
+  "houses": {
+   "house_1": {
+    "longitude": 58.12317269765306,
+    "longitude_str": "28°07' Телец"
+   },
+   "house_10": {
+    "longitude": 292.27016785465213,
+    "longitude_str": "22°16' Козерог"
+   },
+   "house_11": {
+    "longitude": 312.69395329539145,
+    "longitude_str": "12°41' Водолей"
+   },
+   "house_12": {
+    "longitude": 348.78696740031006,
+    "longitude_str": "18°47' Рыбы"
+   },
+   "house_2": {
+    "longitude": 80.75986903845015,
+    "longitude_str": "20°45' Близнецы"
+   },
+   "house_3": {
+    "longitude": 96.53701431434405,
+    "longitude_str": "6°32' Рак"
+   },
+   "house_4": {
+    "longitude": 112.27016785465213,
+    "longitude_str": "22°16' Рак"
+   },
+   "house_5": {
+    "longitude": 132.69395329539145,
+    "longitude_str": "12°41' Лев"
+   },
+   "house_6": {
+    "longitude": 168.78696740031,
+    "longitude_str": "18°47' Дева"
+   },
+   "house_7": {
+    "longitude": 238.12317269765305,
+    "longitude_str": "28°07' Скорпион"
+   },
+   "house_8": {
+    "longitude": 260.7598690384501,
+    "longitude_str": "20°45' Стрелец"
+   },
+   "house_9": {
+    "longitude": 276.53701431434405,
+    "longitude_str": "6°32' Козерог"
+   }
+  },
+  "houses_system": "placidus",
+  "julian_day_utc": 2446144.71875,
+  "latitude": 55.75,
+  "longitude": 37.62,
+  "mc": {
+   "longitude": 292.27016785465213,
+   "longitude_str": "22°16' Козерог"
+  },
+  "planets": {
+   "Венера": {
+    "house": 12,
+    "longitude": 21.440664239276774,
+    "longitude_str": "21°26' Овен",
+    "retrograde": true,
+    "speed": -0.26532311817583787
+   },
+   "Луна": {
+    "house": 11,
+    "longitude": 345.4353842278399,
+    "longitude_str": "15°26' Рыбы",
+    "retrograde": false,
+    "speed": 12.09183425866161
+   },
+   "Марс": {
+    "house": 12,
+    "longitude": 33.63068795969238,
+    "longitude_str": "3°37' Телец",
+    "retrograde": false,
+    "speed": 0.7234690511417426
+   },
+   "Меркурий": {
+    "house": 12,
+    "longitude": 17.279846086334963,
+    "longitude_str": "17°16' Овен",
+    "retrograde": false,
+    "speed": 0.6044484480320448
+   },
+   "Нептун": {
+    "house": 8,
+    "longitude": 273.54678271219734,
+    "longitude_str": "3°32' Козерог",
+    "retrograde": false,
+    "speed": 0.008820395052100896
+   },
+   "Плутон": {
+    "house": 6,
+    "longitude": 214.2558193971952,
+    "longitude_str": "4°15' Скорпион",
+    "retrograde": true,
+    "speed": -0.021720457964200742
+   },
+   "Сатурн": {
+    "house": 6,
+    "longitude": 237.99080976113407,
+    "longitude_str": "27°59' Скорпион",
+    "retrograde": true,
+    "speed": -0.02124660637102072
+   },
+   "Сев.узел": {
+    "house": 12,
+    "longitude": 51.00623739969261,
+    "longitude_str": "21°00' Телец",
+    "retrograde": true,
+    "speed": -0.0529907608414343
+   },
+   "Солнце": {
+    "house": 12,
+    "longitude": 359.545414950984,
+    "longitude_str": "29°32' Рыбы",
+    "retrograde": false,
+    "speed": 0.9938562198108228
+   },
+   "Уран": {
+    "house": 7,
+    "longitude": 257.98281903749313,
+    "longitude_str": "17°58' Стрелец",
+    "retrograde": false,
+    "speed": 0.0023966864185967864
+   },
+   "Юпитер": {
+    "house": 10,
+    "longitude": 308.82982385690764,
+    "longitude_str": "8°49' Водолей",
+    "retrograde": false,
+    "speed": 0.18872438731355898
+   }
+  },
+  "time_known": true,
+  "timezone": "Europe/Moscow",
+  "timezone_offset_hours": 3.0
+ },
+ "natal_murmansk_polar": {
+  "ascendant": {
+   "longitude": 242.21055996451264,
+   "longitude_str": "2°12' Стрелец"
+  },
+  "aspects": [
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 146.7695174668529,
+    "orb": 3.2304825331470965,
+    "planet1": "Солнце",
+    "planet2": "Луна"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 8.205660695329186,
+    "orb": 8.205660695329186,
+    "planet1": "Солнце",
+    "planet2": "Меркурий"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 85.25306606444553,
+    "orb": 4.746933935554466,
+    "planet1": "Солнце",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 144.398399035627,
+    "orb": 5.601600964373006,
+    "planet1": "Солнце",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 159.19578767490788,
+    "orb": 9.195787674907876,
+    "planet1": "Солнце",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 154.9751781621821,
+    "orb": 4.97517816218209,
+    "planet1": "Луна",
+    "planet2": "Меркурий"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 68.51306831289483,
+    "orb": 8.51306831289483,
+    "planet1": "Луна",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 127.97741646870153,
+    "orb": 7.977416468701534,
+    "planet1": "Луна",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 68.83208349752007,
+    "orb": 8.832083497520074,
+    "planet1": "Луна",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 86.46210984928727,
+    "orb": 3.5378901507127267,
+    "planet1": "Меркурий",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 178.0765591497643,
+    "orb": 1.9234408502356928,
+    "planet1": "Меркурий",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 97.54666731067178,
+    "orb": 7.546667310671779,
+    "planet1": "Венера",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 65.96284790773188,
+    "orb": 5.962847907731884,
+    "planet1": "Венера",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 120.22106700242122,
+    "orb": 0.22106700242122201,
+    "planet1": "Венера",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 125.10818087891332,
+    "orb": 5.108180878913316,
+    "planet1": "Венера",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 178.48600583162158,
+    "orb": 1.5139941683784173,
+    "planet1": "Венера",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 153.07641409340098,
+    "orb": 3.0764140934009845,
+    "planet1": "Венера",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 91.61444930047702,
+    "orb": 1.6144493004770197,
+    "planet1": "Марс",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 142.232265686907,
+    "orb": 7.767734313093001,
+    "planet1": "Марс",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 55.529746782729205,
+    "orb": 4.470253217270795,
+    "planet1": "Марс",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 54.258219094689366,
+    "orb": 5.741780905310634,
+    "planet1": "Сатурн",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 59.14533297118146,
+    "orb": 0.8546670288185396,
+    "planet1": "Сатурн",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 115.55114626064656,
+    "orb": 4.448853739353439,
+    "planet1": "Сатурн",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 4.887113876492094,
+    "orb": 4.887113876492094,
+    "planet1": "Уран",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 61.292927165957195,
+    "orb": 1.2929271659571953,
+    "planet1": "Уран",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 86.7025189041778,
+    "orb": 3.2974810958222065,
+    "planet1": "Уран",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 56.4058132894651,
+    "orb": 3.594186710534899,
+    "planet1": "Нептун",
+    "planet2": "Плутон"
+   }
+  ],
+  "datetime_local": "1995-06-10T23:45:00",
+  "houses": {
+   "house_1": {
+    "longitude": 242.21055996451264,
+    "longitude_str": "2°12' Стрелец"
+   },
+   "house_10": {
+    "longitude": 152.21055996451264,
+    "longitude_str": "2°12' Дева"
+   },
+   "house_11": {
+    "longitude": 182.21055996451264,
+    "longitude_str": "2°12' Весы"
+   },
+   "house_12": {
+    "longitude": 212.21055996451264,
+    "longitude_str": "2°12' Скорпион"
+   },
+   "house_2": {
+    "longitude": 272.21055996451264,
+    "longitude_str": "2°12' Козерог"
+   },
+   "house_3": {
+    "longitude": 302.21055996451264,
+    "longitude_str": "2°12' Водолей"
+   },
+   "house_4": {
+    "longitude": 332.21055996451264,
+    "longitude_str": "2°12' Рыбы"
+   },
+   "house_5": {
+    "longitude": 2.2105599645126404,
+    "longitude_str": "2°12' Овен"
+   },
+   "house_6": {
+    "longitude": 32.21055996451264,
+    "longitude_str": "2°12' Телец"
+   },
+   "house_7": {
+    "longitude": 62.21055996451264,
+    "longitude_str": "2°12' Близнецы"
+   },
+   "house_8": {
+    "longitude": 92.21055996451264,
+    "longitude_str": "2°12' Рак"
+   },
+   "house_9": {
+    "longitude": 122.21055996451264,
+    "longitude_str": "2°12' Лев"
+   }
+  },
+  "houses_system": "equal",
+  "julian_day_utc": 2449879.3229166665,
+  "latitude": 68.97,
+  "longitude": 33.08,
+  "mc": {
+   "longitude": 230.46175431659705,
+   "longitude_str": "20°27' Скорпион"
+  },
+  "planets": {
+   "Венера": {
+    "house": 6,
+    "longitude": 60.17446506873066,
+    "longitude_str": "0°10' Близнецы",
+    "retrograde": false,
+    "speed": 1.2164160177396677
+   },
+   "Луна": {
+    "house": 12,
+    "longitude": 226.23420069229726,
+    "longitude_str": "16°14' Скорпион",
+    "retrograde": false,
+    "speed": 14.811767919602694
+   },
+   "Марс": {
+    "house": 10,
+    "longitude": 157.72113237940243,
+    "longitude_str": "7°43' Дева",
+    "retrograde": false,
+    "speed": 0.5024661615305568
+   },
+   "Меркурий": {
+    "house": 7,
+    "longitude": 71.25902253011516,
+    "longitude_str": "11°15' Близнецы",
+    "retrograde": true,
+    "speed": -0.41834770611252053
+   },
+   "Нептун": {
+    "house": 2,
+    "longitude": 295.06628418981734,
+    "longitude_str": "25°03' Козерог",
+    "retrograde": true,
+    "speed": -0.02053553300197836
+   },
+   "Плутон": {
+    "house": 12,
+    "longitude": 238.66047090035224,
+    "longitude_str": "28°39' Скорпион",
+    "retrograde": true,
+    "speed": -0.02531024609386017
+   },
+   "Сатурн": {
+    "house": 4,
+    "longitude": 354.2116171609988,
+    "longitude_str": "24°12' Рыбы",
+    "retrograde": false,
+    "speed": 0.04176634066043641
+   },
+   "Сев.узел": {
+    "house": 12,
+    "longitude": 213.25087916213164,
+    "longitude_str": "3°15' Скорпион",
+    "retrograde": true,
+    "speed": -0.05293721325843175
+   },
+   "Солнце": {
+    "house": 7,
+    "longitude": 79.46468322544435,
+    "longitude_str": "19°27' Близнецы",
+    "retrograde": false,
+    "speed": 0.9556894577643853
+   },
+   "Уран": {
+    "house": 2,
+    "longitude": 299.95339806630943,
+    "longitude_str": "29°57' Козерог",
+    "retrograde": true,
+    "speed": -0.027084038102937295
+   },
+   "Юпитер": {
+    "house": 1,
+    "longitude": 249.33558167987945,
+    "longitude_str": "9°20' Стрелец",
+    "retrograde": true,
+    "speed": -0.12367758471116909
+   }
+  },
+  "time_known": true,
+  "timezone": "Europe/Moscow",
+  "timezone_offset_hours": 4.0
+ },
+ "natal_no_time": {
+  "ascendant": null,
+  "datetime_local": "1992-08-07T12:00:00",
+  "houses": {},
+  "julian_day_utc": 2448841.8333333335,
+  "latitude": 55.79,
+  "longitude": 49.12,
+  "mc": null,
+  "planets": {
+   "Венера": {
+    "longitude": 150.08074455522367,
+    "longitude_str": "0°04' Дева",
+    "retrograde": false,
+    "speed": 1.2301004420693764
+   },
+   "Луна": {
+    "longitude": 247.4016838075898,
+    "longitude_str": "7°24' Стрелец",
+    "retrograde": false,
+    "speed": 12.553793140368079
+   },
+   "Марс": {
+    "longitude": 67.74786300717099,
+    "longitude_str": "7°44' Близнецы",
+    "retrograde": false,
+    "speed": 0.6603249036685729
+   },
+   "Меркурий": {
+    "longitude": 127.73013821971402,
+    "longitude_str": "7°43' Лев",
+    "retrograde": true,
+    "speed": -0.5654525832263928
+   },
+   "Нептун": {
+    "longitude": 286.83309430184653,
+    "longitude_str": "16°49' Козерог",
+    "retrograde": true,
+    "speed": -0.022955909764943393
+   },
+   "Плутон": {
+    "longitude": 230.16411268747905,
+    "longitude_str": "20°09' Скорпион",
+    "retrograde": false,
+    "speed": 0.0042554601616142974
+   },
+   "Сатурн": {
+    "longitude": 315.1425193597848,
+    "longitude_str": "15°08' Водолей",
+    "retrograde": true,
+    "speed": -0.0748286019298639
+   },
+   "Сев.узел": {
+    "longitude": 268.19248550724126,
+    "longitude_str": "28°11' Стрелец",
+    "retrograde": true,
+    "speed": -0.05293319821662167
+   },
+   "Солнце": {
+    "longitude": 135.06163997424008,
+    "longitude_str": "15°03' Лев",
+    "retrograde": false,
+    "speed": 0.9583009572671339
+   },
+   "Уран": {
+    "longitude": 284.8805866556828,
+    "longitude_str": "14°52' Козерог",
+    "retrograde": true,
+    "speed": -0.032910746565597226
+   },
+   "Юпитер": {
+    "longitude": 166.38027441281963,
+    "longitude_str": "16°22' Дева",
+    "retrograde": false,
+    "speed": 0.19894144060410124
+   }
+  },
+  "time_known": false,
+  "timezone": "Europe/Moscow",
+  "timezone_offset_hours": 4.0
+ },
+ "natal_spb_1990": {
+  "ascendant": {
+   "longitude": 161.78837984561713,
+   "longitude_str": "11°47' Дева"
+  },
+  "aspects": [
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 117.94568687148723,
+    "orb": 2.0543131285127743,
+    "planet1": "Солнце",
+    "planet2": "Луна"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 66.04841976340578,
+    "orb": 6.048419763405775,
+    "planet1": "Солнце",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 119.08535634314569,
+    "orb": 0.9146436568543095,
+    "planet1": "Солнце",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 129.98202816158295,
+    "orb": 9.982028161582946,
+    "planet1": "Солнце",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 171.83332146790795,
+    "orb": 8.16667853209205,
+    "planet1": "Солнце",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 51.89726710808145,
+    "orb": 8.10273289191855,
+    "planet1": "Луна",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 1.1396694716584648,
+    "orb": 1.1396694716584648,
+    "planet1": "Луна",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 61.509739353095,
+    "orb": 1.509739353095,
+    "planet1": "Меркурий",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 118.83468097642191,
+    "orb": 1.1653190235780926,
+    "planet1": "Меркурий",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 113.66630517568359,
+    "orb": 6.33369482431641,
+    "planet1": "Меркурий",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 86.67767431014556,
+    "orb": 3.3223256898544378,
+    "planet1": "Меркурий",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 86.78284011587309,
+    "orb": 3.2171598841269144,
+    "planet1": "Венера",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 93.56158021364382,
+    "orb": 3.561580213643822,
+    "planet1": "Венера",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 88.3932044129055,
+    "orb": 1.6067955870944957,
+    "planet1": "Венера",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 146.57785478341458,
+    "orb": 3.4221452165854203,
+    "planet1": "Венера",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 61.40457354736748,
+    "orb": 1.4045735473674767,
+    "planet1": "Венера",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 53.036936579739915,
+    "orb": 6.9630634202600845,
+    "planet1": "Марс",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 63.93360839817717,
+    "orb": 3.933608398177171,
+    "planet1": "Марс",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 122.11825876868627,
+    "orb": 2.1182587686862746,
+    "planet1": "Марс",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 179.65557967048312,
+    "orb": 0.34442032951687906,
+    "planet1": "Юпитер",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 175.17604452877856,
+    "orb": 4.8239554712214385,
+    "planet1": "Юпитер",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 126.63930510071232,
+    "orb": 6.6393051007123205,
+    "planet1": "Юпитер",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 148.18741366324053,
+    "orb": 1.8125863367594661,
+    "planet1": "Юпитер",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 5.168375800738318,
+    "orb": 5.168375800738318,
+    "planet1": "Уран",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 53.016274569770786,
+    "orb": 6.983725430229214,
+    "planet1": "Уран",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 58.184650370509104,
+    "orb": 1.8153496294908962,
+    "planet1": "Нептун",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 85.17328123604713,
+    "orb": 4.826718763952869,
+    "planet1": "Плутон",
+    "planet2": "Сев.узел"
+   }
+  ],
+  "datetime_local": "1990-05-15T14:30:00",
+  "houses": {
+   "house_1": {
+    "longitude": 161.78837984561713,
+    "longitude_str": "11°47' Дева"
+   },
+   "house_10": {
+    "longitude": 62.76243758541489,
+    "longitude_str": "2°45' Близнецы"
+   },
+   "house_11": {
+    "longitude": 104.78462221639946,
+    "longitude_str": "14°47' Рак"
+   },
+   "house_12": {
+    "longitude": 137.47628880309625,
+    "longitude_str": "17°28' Лев"
+   },
+   "house_2": {
+    "longitude": 180.51222393781308,
+    "longitude_str": "0°30' Весы"
+   },
+   "house_3": {
+    "longitude": 206.56240640615312,
+    "longitude_str": "26°33' Весы"
+   },
+   "house_4": {
+    "longitude": 242.7624375854149,
+    "longitude_str": "2°45' Стрелец"
+   },
+   "house_5": {
+    "longitude": 284.78462221639944,
+    "longitude_str": "14°47' Козерог"
+   },
+   "house_6": {
+    "longitude": 317.4762888030963,
+    "longitude_str": "17°28' Водолей"
+   },
+   "house_7": {
+    "longitude": 341.7883798456171,
+    "longitude_str": "11°47' Рыбы"
+   },
+   "house_8": {
+    "longitude": 0.5122239378130757,
+    "longitude_str": "0°30' Овен"
+   },
+   "house_9": {
+    "longitude": 26.562406406153116,
+    "longitude_str": "26°33' Овен"
+   }
+  },
+  "houses_system": "placidus",
+  "julian_day_utc": 2448026.9375,
+  "latitude": 59.93,
+  "longitude": 30.31,
+  "mc": {
+   "longitude": 62.76243758541489,
+   "longitude_str": "2°45' Близнецы"
+  },
+  "planets": {
+   "Венера": {
+    "house": 8,
+    "longitude": 12.74702997236924,
+    "longitude_str": "12°44' Овен",
+    "retrograde": false,
+    "speed": 1.14053693706898
+   },
+   "Луна": {
+    "house": 5,
+    "longitude": 296.3901668495595,
+    "longitude_str": "26°23' Козерог",
+    "retrograde": false,
+    "speed": 12.340132864596494
+   },
+   "Марс": {
+    "house": 7,
+    "longitude": 348.2874339576409,
+    "longitude_str": "18°17' Рыбы",
+    "retrograde": false,
+    "speed": 0.7427382425429669
+   },
+   "Меркурий": {
+    "house": 9,
+    "longitude": 38.02013073514733,
+    "longitude_str": "8°01' Телец",
+    "retrograde": true,
+    "speed": -0.12501194461097181
+   },
+   "Нептун": {
+    "house": 4,
+    "longitude": 284.35382555946376,
+    "longitude_str": "14°21' Козерог",
+    "retrograde": true,
+    "speed": -0.014695788073811125
+   },
+   "Плутон": {
+    "house": 3,
+    "longitude": 226.16917518895465,
+    "longitude_str": "16°10' Скорпион",
+    "retrograde": true,
+    "speed": -0.027726008858408348
+   },
+   "Сатурн": {
+    "house": 5,
+    "longitude": 295.250497377901,
+    "longitude_str": "25°15' Козерог",
+    "retrograde": true,
+    "speed": -0.016802202513318085
+   },
+   "Сев.узел": {
+    "house": 5,
+    "longitude": 311.3424564250018,
+    "longitude_str": "11°20' Водолей",
+    "retrograde": true,
+    "speed": -0.052934577224926026
+   },
+   "Солнце": {
+    "house": 9,
+    "longitude": 54.33585372104671,
+    "longitude_str": "24°20' Телец",
+    "retrograde": false,
+    "speed": 0.9642387357666778
+   },
+   "Уран": {
+    "house": 4,
+    "longitude": 279.18544975872544,
+    "longitude_str": "9°11' Козерог",
+    "retrograde": true,
+    "speed": -0.024542254620619253
+   },
+   "Юпитер": {
+    "house": 10,
+    "longitude": 99.52987008824233,
+    "longitude_str": "9°31' Рак",
+    "retrograde": false,
+    "speed": 0.18911490029577044
+   }
+  },
+  "time_known": true,
+  "timezone": "Europe/Moscow",
+  "timezone_offset_hours": 4.0
+ },
+ "natal_vladivostok_dst": {
+  "ascendant": {
+   "longitude": 208.23697663399238,
+   "longitude_str": "28°14' Весы"
+  },
+  "aspects": [
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 65.80649153943068,
+    "orb": 5.806491539430681,
+    "planet1": "Солнце",
+    "planet2": "Луна"
+   },
+   {
+    "angle": 0,
+    "aspect_name": "соединение",
+    "exact_angle": 8.903017147433104,
+    "orb": 8.903017147433104,
+    "planet1": "Солнце",
+    "planet2": "Меркурий"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 120.85009994380567,
+    "orb": 0.8500999438056738,
+    "planet1": "Солнце",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 154.47933151510978,
+    "orb": 4.479331515109777,
+    "planet1": "Солнце",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 56.90347439199758,
+    "orb": 3.0965256080024233,
+    "planet1": "Луна",
+    "planet2": "Меркурий"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 113.59383941599322,
+    "orb": 6.406160584006784,
+    "planet1": "Луна",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 171.466411956938,
+    "orb": 8.533588043061997,
+    "planet1": "Луна",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 173.34340851676365,
+    "orb": 6.656591483236355,
+    "planet1": "Луна",
+    "planet2": "Сатурн"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 89.40948112294825,
+    "orb": 0.5905188770517498,
+    "planet1": "Луна",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 88.6728399756791,
+    "orb": 1.3271600243209036,
+    "planet1": "Луна",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 56.69036502399564,
+    "orb": 3.309634976004361,
+    "planet1": "Меркурий",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 114.56293756494043,
+    "orb": 5.437062435059573,
+    "planet1": "Меркурий",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 145.57631436767667,
+    "orb": 4.423685632323327,
+    "planet1": "Меркурий",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 86.74024696234585,
+    "orb": 3.25975303765415,
+    "planet1": "Венера",
+    "planet2": "Марс"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 144.61281950329064,
+    "orb": 5.387180496709362,
+    "planet1": "Венера",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 62.555888669300884,
+    "orb": 2.5558886693008844,
+    "planet1": "Венера",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 115.52643242932646,
+    "orb": 4.473567570673538,
+    "planet1": "Венера",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 57.872572540944816,
+    "orb": 2.127427459055184,
+    "planet1": "Марс",
+    "planet2": "Юпитер"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 157.7333206083277,
+    "orb": 7.733320608327688,
+    "planet1": "Марс",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 82.05693083398978,
+    "orb": 7.943069166010218,
+    "planet1": "Юпитер",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 85.64249249144513,
+    "orb": 4.357507508554875,
+    "planet1": "Сатурн",
+    "planet2": "Уран"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 97.2471103602881,
+    "orb": 7.247110360288104,
+    "planet1": "Сатурн",
+    "planet2": "Нептун"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 148.98519834400156,
+    "orb": 1.0148016559984399,
+    "planet1": "Сатурн",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 84.67056854108455,
+    "orb": 5.329431458915451,
+    "planet1": "Сатурн",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 60,
+    "aspect_name": "секстиль",
+    "exact_angle": 63.342705852556435,
+    "orb": 3.342705852556435,
+    "planet1": "Уран",
+    "planet2": "Плутон"
+   },
+   {
+    "angle": 180,
+    "aspect_name": "оппозиция",
+    "exact_angle": 178.08232109862735,
+    "orb": 1.9176789013726534,
+    "planet1": "Нептун",
+    "planet2": "Сев.узел"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 126.34423311491389,
+    "orb": 6.344233114913891,
+    "planet1": "Плутон",
+    "planet2": "Сев.узел"
+   }
+  ],
+  "datetime_local": "2000-01-01T03:00:00",
+  "houses": {
+   "house_1": {
+    "longitude": 208.23697663399238,
+    "longitude_str": "28°14' Весы"
+   },
+   "house_10": {
+    "longitude": 124.2378459477992,
+    "longitude_str": "4°14' Лев"
+   },
+   "house_11": {
+    "longitude": 157.63167942199212,
+    "longitude_str": "7°37' Дева"
+   },
+   "house_12": {
+    "longitude": 185.63130748376028,
+    "longitude_str": "5°37' Весы"
+   },
+   "house_2": {
+    "longitude": 236.13353450174026,
+    "longitude_str": "26°08' Скорпион"
+   },
+   "house_3": {
+    "longitude": 268.70215907646394,
+    "longitude_str": "28°42' Стрелец"
+   },
+   "house_4": {
+    "longitude": 304.2378459477992,
+    "longitude_str": "4°14' Водолей"
+   },
+   "house_5": {
+    "longitude": 337.6316794219921,
+    "longitude_str": "7°37' Рыбы"
+   },
+   "house_6": {
+    "longitude": 5.631307483760281,
+    "longitude_str": "5°37' Овен"
+   },
+   "house_7": {
+    "longitude": 28.236976633992413,
+    "longitude_str": "28°14' Овен"
+   },
+   "house_8": {
+    "longitude": 56.13353450174026,
+    "longitude_str": "26°08' Телец"
+   },
+   "house_9": {
+    "longitude": 88.70215907646394,
+    "longitude_str": "28°42' Близнецы"
+   }
+  },
+  "houses_system": "placidus",
+  "julian_day_utc": 2451544.2083333335,
+  "latitude": 43.12,
+  "longitude": 131.89,
+  "mc": {
+   "longitude": 124.2378459477992,
+   "longitude_str": "4°14' Лев"
+  },
+  "planets": {
+   "Венера": {
+    "house": 2,
+    "longitude": 240.609001421365,
+    "longitude_str": "0°36' Стрелец",
+    "retrograde": false,
+    "speed": 1.2081221569296603
+   },
+   "Луна": {
+    "house": 1,
+    "longitude": 213.75540896771764,
+    "longitude_str": "3°45' Скорпион",
+    "retrograde": false,
+    "speed": 12.15813466049162
+   },
+   "Марс": {
+    "house": 4,
+    "longitude": 327.34924838371086,
+    "longitude_str": "27°20' Водолей",
+    "retrograde": false,
+    "speed": 0.7756452482497374
+   },
+   "Меркурий": {
+    "house": 3,
+    "longitude": 270.6588833597152,
+    "longitude_str": "0°39' Козерог",
+    "retrograde": false,
+    "speed": 1.5521166475648946
+   },
+   "Нептун": {
+    "house": 3,
+    "longitude": 303.1648900906659,
+    "longitude_str": "3°09' Водолей",
+    "retrograde": false,
+    "speed": 0.03539578909631615
+   },
+   "Плутон": {
+    "house": 2,
+    "longitude": 251.42680210695244,
+    "longitude_str": "11°25' Стрелец",
+    "retrograde": false,
+    "speed": 0.03534649517386948
+   },
+   "Сатурн": {
+    "house": 7,
+    "longitude": 40.41200045095399,
+    "longitude_str": "10°24' Телец",
+    "retrograde": true,
+    "speed": -0.021388497832230964
+   },
+   "Сев.узел": {
+    "house": 10,
+    "longitude": 125.08256899203855,
+    "longitude_str": "5°04' Лев",
+    "retrograde": true,
+    "speed": -0.05295866589098767
+   },
+   "Солнце": {
+    "house": 3,
+    "longitude": 279.5619005071483,
+    "longitude_str": "9°33' Козерог",
+    "retrograde": false,
+    "speed": 1.019348736337893
+   },
+   "Уран": {
+    "house": 4,
+    "longitude": 314.76950795950887,
+    "longitude_str": "14°46' Водолей",
+    "retrograde": false,
+    "speed": 0.0499881017290002
+   },
+   "Юпитер": {
+    "house": 6,
+    "longitude": 25.221820924655656,
+    "longitude_str": "25°13' Овен",
+    "retrograde": false,
+    "speed": 0.0380813709705314
+   }
+  },
+  "time_known": true,
+  "timezone": "Asia/Vladivostok",
+  "timezone_offset_hours": 10.0
+ },
+ "transit_2026_11_29": {
+  "aspects_to_natal": [
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 150.7477801321478,
+    "natal_planet": "Меркурий",
+    "orb": 0.7477801321477955,
+    "transit_planet": "Солнце"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 147.74248051475723,
+    "natal_planet": "Юпитер",
+    "orb": 2.257519485242767,
+    "transit_planet": "Солнце"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 122.00734791016927,
+    "natal_planet": "Венера",
+    "orb": 2.0073479101692726,
+    "transit_planet": "Луна"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 149.59944767692525,
+    "natal_planet": "Нептун",
+    "orb": 0.40055232307474853,
+    "transit_planet": "Луна"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 91.41479730641615,
+    "natal_planet": "Плутон",
+    "orb": 1.4147973064161476,
+    "transit_planet": "Луна"
+   },
+   {
+    "angle": 120,
+    "aspect_name": "трин",
+    "exact_angle": 118.39600355956136,
+    "natal_planet": "Марс",
+    "orb": 1.6039964404386353,
+    "transit_planet": "Меркурий"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 89.2016790294262,
+    "natal_planet": "Луна",
+    "orb": 0.7983209705737977,
+    "transit_planet": "Венера"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 88.06200955776774,
+    "natal_planet": "Сатурн",
+    "orb": 1.9379904422322625,
+    "transit_planet": "Венера"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 149.6630484687247,
+    "natal_planet": "Луна",
+    "orb": 0.33695153127530375,
+    "transit_planet": "Юпитер"
+   },
+   {
+    "angle": 150,
+    "aspect_name": "квиконс",
+    "exact_angle": 148.52337899706623,
+    "natal_planet": "Сатурн",
+    "orb": 1.4766210029337685,
+    "transit_planet": "Юпитер"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 91.47886933346743,
+    "natal_planet": "Юпитер",
+    "orb": 1.4788693334674292,
+    "transit_planet": "Сатурн"
+   },
+   {
+    "angle": 90,
+    "aspect_name": "квадрат",
+    "exact_angle": 88.86555099604948,
+    "natal_planet": "Уран",
+    "orb": 1.1344490039505217,
+    "transit_planet": "Сатурн"
+   }
+  ],
+  "julian_day": 2461374.0,
+  "transit_planets": {
+   "Венера": {
+    "longitude": 207.18848782013328,
+    "longitude_str": "27°11' Весы",
+    "retrograde": false,
+    "speed": 0.5212687549912467
+   },
+   "Луна": {
+    "longitude": 134.7543778825385,
+    "longitude_str": "14°45' Лев",
+    "retrograde": false,
+    "speed": 14.168176410578706
+   },
+   "Марс": {
+    "longitude": 151.37039990423986,
+    "longitude_str": "1°22' Дева",
+    "retrograde": false,
+    "speed": 0.3800256059814368
+   },
+   "Меркурий": {
+    "longitude": 229.89143039807956,
+    "longitude_str": "19°53' Скорпион",
+    "retrograde": false,
+    "speed": 1.4201623038955633
+   },
+   "Нептун": {
+    "longitude": 1.6646142441837444,
+    "longitude_str": "1°39' Овен",
+    "retrograde": true,
+    "speed": -0.007617063009346705
+   },
+   "Плутон": {
+    "longitude": 303.5278065354602,
+    "longitude_str": "3°31' Водолей",
+    "retrograde": false,
+    "speed": 0.020043585303687873
+   },
+   "Сатурн": {
+    "longitude": 8.051000754774908,
+    "longitude_str": "8°03' Овен",
+    "retrograde": true,
+    "speed": -0.02068840826843566
+   },
+   "Солнце": {
+    "longitude": 247.27235060299955,
+    "longitude_str": "7°16' Стрелец",
+    "retrograde": false,
+    "speed": 1.0126274273424722
+   },
+   "Уран": {
+    "longitude": 63.52634137565787,
+    "longitude_str": "3°31' Близнецы",
+    "retrograde": true,
+    "speed": -0.0419014794761218
+   },
+   "Юпитер": {
+    "longitude": 146.72711838083478,
+    "longitude_str": "26°43' Лев",
+    "retrograde": false,
+    "speed": 0.04354528310575179
+   }
+  }
+ }
+}

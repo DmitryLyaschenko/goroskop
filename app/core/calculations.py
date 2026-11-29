@@ -356,7 +356,22 @@ def calculate_compatibility(chart1: Dict, chart2: Dict) -> Dict:
     """
     planets1 = chart1.get("planets", {})
     planets2 = chart2.get("planets", {})
-    
+
+    # Углы карты — такие же значимые точки, как планеты. Раньше ASC/MC
+    # в синастрии не участвовали вовсе, и аспекты на них терялись.
+    # Берём их только при известном времени рождения — иначе их не существует.
+    def _points(chart: Dict, planets: Dict) -> Dict:
+        pts = dict(planets)
+        if chart.get("time_known"):
+            for key, label in (("ascendant", "ASC"), ("mc", "MC")):
+                node = chart.get(key)
+                if isinstance(node, dict) and "longitude" in node:
+                    pts[label] = {"longitude": node["longitude"]}
+        return pts
+
+    points1 = _points(chart1, planets1)
+    points2 = _points(chart2, planets2)
+
     result = {
         "chart1_data": {
             "datetime": chart1.get("datetime_local"),
@@ -369,17 +384,19 @@ def calculate_compatibility(chart1: Dict, chart2: Dict) -> Dict:
         "planet_aspects": [],
         "points_summary": {}
     }
-    
-    # Аспекты между планетами первой и второй карты
-    for p1_name, p1_data in planets1.items():
+
+    # Аспекты между точками первой и второй карты (планеты + ASC/MC)
+    for p1_name, p1_data in points1.items():
         p1_lon = p1_data["longitude"]
-        for p2_name, p2_data in planets2.items():
+        for p2_name, p2_data in points2.items():
             p2_lon = p2_data["longitude"]
             diff = abs(p1_lon - p2_lon) % 360
             if diff > 180:
                 diff = 360 - diff
-            
-            orb = 10.0 if ("Солнце" in (p1_name, p2_name) or "Луна" in (p1_name, p2_name)) else 8.0
+
+            # Светила и углы — шире орб, остальные планеты — уже
+            wide = {"Солнце", "Луна", "ASC", "MC"}
+            orb = 10.0 if (p1_name in wide or p2_name in wide) else 8.0
             for angle, name in ASPECTS:
                 if abs(diff - angle) <= orb:
                     result["planet_aspects"].append({

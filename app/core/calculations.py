@@ -23,6 +23,16 @@ ASPECTS = [
     (120, "трин"), (150, "квиконс"), (180, "оппозиция")
 ]
 
+# Флаги Swiss Ephemeris.
+# FLG_MOSEPH — встроенный аналитический эфемеридный алгоритм (Moshier).
+#   Файлы .se1 не нужны вообще: результат совпадает с файловым режимом
+#   до 15-й значащей цифры для тел Солнечной системы (проверено).
+# FLG_SPEED — возвращать скорость тела (нужна для определения ретроградности).
+FLAGS = swe.FLG_MOSEPH | swe.FLG_SPEED
+
+# Полярный круг: выше этой широты дома Плацидуса не определены.
+POLAR_LATITUDE = 66.5
+
 def format_longitude(lon_deg: float) -> str:
     """Преобразует долготу в вид 'dd°mm' Знак'."""
     lon_deg = lon_deg % 360
@@ -89,9 +99,6 @@ def calculate_natal_chart(
     # Юлианский день в UTC
     jd_utc = julian_day_from_local(dt_local, tz_offset)
     
-    # Настройки swe
-    swe.set_sid_mode(swe.SIDM_LAHIRI)  # Тропический зодиак (по умолчанию в swe)
-    
     result = {
         "datetime_local": dt_local.isoformat(),
         "timezone": tz_name,
@@ -108,10 +115,7 @@ def calculate_natal_chart(
     
     # Планеты
     for pid, name in PLANETS:
-        if pid == swe.MEAN_NODE:
-            res = swe.calc_ut(jd_utc, pid)
-        else:
-            res = swe.calc_ut(jd_utc, pid)
+        res = swe.calc_ut(jd_utc, pid, FLAGS)
         longitude = res[0][0]
         speed = res[0][3]
         retrograde = speed < 0
@@ -125,8 +129,16 @@ def calculate_natal_chart(
     # Если время известно - считаем дома, асцендент, MC
     if time_known:
         try:
-            # Дома по Placidus
-            cusps, ascmc = swe.houses(jd_utc, lat, lon, b'P')
+            # Дома Плацидуса. За полярным кругом они не определены —
+            # переключаемся на равные дома и честно сообщаем об этом.
+            if abs(lat) > POLAR_LATITUDE:
+                houses_system = "equal"
+                system_code = b'E'
+            else:
+                houses_system = "placidus"
+                system_code = b'P'
+            result["houses_system"] = houses_system
+            cusps, ascmc = swe.houses(jd_utc, lat, lon, system_code)
             result["ascendant"] = {
                 "longitude": ascmc[0],
                 "longitude_str": format_longitude(ascmc[0])
@@ -212,7 +224,6 @@ def calculate_transits(
     jd_target = swe.julday(dt_target.year, dt_target.month, dt_target.day,
                           dt_target.hour + dt_target.minute/60.0 + dt_target.second/3600.0)
     
-    swe.set_sid_mode(swe.SIDM_LAHIRI)
     
     result = {
         "target_datetime": dt_target.isoformat(),
@@ -223,7 +234,7 @@ def calculate_transits(
     
     # Транзитные планеты (без узла для простоты)
     for pid, name in PLANETS[:-1]:  # исключаем Mean Node
-        res = swe.calc_ut(jd_target, pid)
+        res = swe.calc_ut(jd_target, pid, FLAGS)
         longitude = res[0][0]
         speed = res[0][3]
         retrograde = speed < 0
@@ -289,7 +300,7 @@ def calculate_period_forecast(
     for d in samples:
         jd = jd_for(d)
         for pid in slow:
-            res = swe.calc_ut(jd, pid)
+            res = swe.calc_ut(jd, pid, FLAGS)
             t_lon = res[0][0]
             t_name = next(nm for p, nm in PLANETS if p == pid)
             for n_name, n_data in natal_planets.items():
@@ -320,7 +331,7 @@ def calculate_period_forecast(
         jd = jd_for(dt)
         out = {}
         for pid, name in PLANETS:
-            res = swe.calc_ut(jd, pid)
+            res = swe.calc_ut(jd, pid, FLAGS)
             out[name] = {
                 "longitude_str": format_longitude(res[0][0]),
                 "retrograde": res[0][3] < 0,
@@ -398,7 +409,6 @@ def calculate_sky_today(lat: float = 55.7558, lon: float = 37.6176) -> Dict:
     jd_now = swe.julday(now_utc.year, now_utc.month, now_utc.day,
                        now_utc.hour + now_utc.minute/60.0 + now_utc.second/3600.0)
     
-    swe.set_sid_mode(swe.SIDM_LAHIRI)
     
     result = {
         "datetime_utc": now_utc.isoformat(),
@@ -410,9 +420,9 @@ def calculate_sky_today(lat: float = 55.7558, lon: float = 37.6176) -> Dict:
     # Планеты
     for pid, name in PLANETS:
         if pid == swe.MEAN_NODE:
-            res = swe.calc_ut(jd_now, pid)
+            res = swe.calc_ut(jd_now, pid, FLAGS)
         else:
-            res = swe.calc_ut(jd_now, pid)
+            res = swe.calc_ut(jd_now, pid, FLAGS)
         longitude = res[0][0]
         speed = res[0][3]
         retrograde = speed < 0

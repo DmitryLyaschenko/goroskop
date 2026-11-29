@@ -26,6 +26,10 @@ from app.core.llm import (
 
 router = APIRouter()
 
+# ---- Учёт пользователей (cookie-профили + задел под регистрацию) ----
+# Персональные данные на сервере не хранятся, пока AUTH_ENABLED=false.
+from app.db.accounts import init_accounts_db, AUTH_ENABLED
+
 # ---- История запросов (SQLite) ----
 HISTORY_DB = Path(__file__).resolve().parent.parent / "data" / "history.db"
 
@@ -374,4 +378,9 @@ async def history(user_key: str = "", days: int = 7, limit: int = 50):
 
 @router.get("/health")
 async def health():
-    return {"status": "ok"}
+    return {
+        "status": "ok",
+        # Регистрация выключена → ПДн на сервере не хранятся (152-ФЗ).
+        "auth_enabled": AUTH_ENABLED,
+        "profile_storage": "cookie",
+    }

@@ -386,3 +386,196 @@ details summary { cursor: pointer; color: var(--accent); }
   main { padding: 24px 16px; }
   .site-header-inner, .site-footer-inner { padding-left: 16px; padding-right: 16px; }
 }
+
+/* ==========================================================================
+   Светлая тема — для экспорта PNG/PDF и печати.
+   Включается атрибутом data-theme="light" на <html>.
+   ========================================================================== */
+[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #f7f5f0;
+  --surface-2: #efece4;
+  --line: rgba(0, 0, 0, 0.12);
+  --text: #1a1a1a;
+  --text-dim: #555555;
+  --text-muted: #777777;
+  --accent: #8a6d1f;
+  --accent-soft: #a8842a;
+  --gold-dim: rgba(138, 109, 31, 0.5);
+  --cream: #3a3a3a;
+}
+
+/* ==========================================================================
+   Печать: светлая вёрстка, чёрный текст, разрыв страницы на раздел.
+   ========================================================================== */
+@media print {
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f7f5f0;
+    --line: rgba(0, 0, 0, 0.2);
+    --text: #000000;
+    --text-dim: #333333;
+    --text-muted: #555555;
+    --accent: #6b5518;
+    --accent-soft: #8a6d1f;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 12pt;
+    line-height: 1.5;
+  }
+
+  /* Скрываем интерфейс — печатаем только результат */
+  .no-print, nav, button, .actions, .history-panel {
+    display: none !important;
+  }
+
+  /* Каждый раздел — с новой страницы */
+  .print-section {
+    page-break-before: always;
+    break-before: page;
+  }
+  .print-section:first-of-type {
+    page-break-before: auto;
+    break-before: auto;
+  }
+
+  /* Схемы не должны разрываться */
+  svg, figure, .chart-wrap {
+    page-break-inside: avoid;
+    break-inside: avoid;
+    max-width: 100%;
+  }
+
+  a {
+    color: #000000;
+    text-decoration: none;
+  }
+  a[href]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #555555;
+  }
+}
+
+/* ==========================================================================
+   Типографика результатов — общие правила читаемости.
+   Применяются к текстовым разборам от LLM и таблицам.
+   ========================================================================== */
+.result-text {
+  font-size: 17px;
+  line-height: 1.55;
+  max-width: 70ch;          /* не длиннее 70 символов в строке */
+  color: var(--text);
+  margin: 0 auto;
+}
+.result-text p {
+  margin: 0 0 1em;
+}
+.result-text p:last-child {
+  margin-bottom: 0;
+}
+.result-text h3 {
+  font-size: 1.15em;
+  margin: 1.6em 0 0.6em;
+  color: var(--accent);
+  font-family: var(--font-heading);
+}
+.result-text h3:first-child {
+  margin-top: 0;
+}
+.result-text strong {
+  color: var(--cream);
+  font-weight: 600;
+}
+.result-text ul,
+.result-text ol {
+  margin: 0 0 1em;
+  padding-left: 1.4em;
+}
+.result-text li {
+  margin-bottom: 0.4em;
+}
+
+/* Первый абзац — вывод: крупнее и заметнее */
+.result-text .lead {
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--cream);
+  border-left: 3px solid var(--accent);
+  padding-left: 16px;
+  margin-bottom: 1.4em;
+}
+
+@media (max-width: 640px) {
+  .result-text { font-size: 16px; }
+  .result-text .lead { font-size: 17px; padding-left: 12px; }
+}
+
+/* ==========================================================================
+   Карточка результата — единый контейнер для всех режимов.
+   Используется в вебе, в боте и в приложении (одинаковые блоки).
+   ========================================================================== */
+.result-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  margin: 24px 0;
+  max-width: 900px;
+}
+
+.result-card-head {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.result-card-title {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  line-height: 1.25;
+  color: var(--accent);
+  margin: 0 0 6px;
+}
+
+.result-card-sub {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-dim);
+  margin: 0;
+}
+
+.result-card-body > *:first-child { margin-top: 0; }
+.result-card-body > *:last-child { margin-bottom: 0; }
+
+.result-card-foot {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.result-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.result-card-meta {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .result-card { padding: 20px 16px; border-radius: 10px; }
+  .result-card-title { font-size: 20px; }
+}
+
+@media print {
+  .result-card { border: 1px solid #ccc; page-break-inside: auto; max-width: 100%; }
+}

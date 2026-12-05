@@ -13,6 +13,8 @@
 from app.core.readings.action import ACTION, action_link
 from app.core.readings.character import CHARACTER, character_link
 from app.core.readings.feelings import FEELINGS, feelings_link
+from app.core.readings.home import HOME, home_link
+from app.core.readings.work import WORK, work_link
 from app.core.readings.love import LOVE, love_link
 from app.core.readings.mind import MIND, mind_link
 
@@ -49,10 +51,23 @@ SPHERES = {
         "texts": ACTION,
         "link": action_link,
     },
+    "work": {
+        "title": "Работа и деньги",
+        "main": "Сатурн + 2/6 дома",
+        "texts": WORK,
+        "link": work_link,
+    },
+    "home": {
+        "title": "Дом и корни",
+        "main": "4 дом + Луна",
+        "texts": HOME,
+        "link": home_link,
+    },
 }
 
 __all__ = [
     "SPHERES",
-    "CHARACTER", "FEELINGS", "MIND", "LOVE", "ACTION",
-    "character_link", "feelings_link", "mind_link", "love_link", "action_link",
+    "CHARACTER", "FEELINGS", "MIND", "LOVE", "ACTION", "WORK", "HOME",
+    "character_link", "feelings_link", "mind_link", "love_link",
+    "action_link", "work_link", "home_link",
 ]

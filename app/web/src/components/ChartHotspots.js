@@ -28,7 +28,9 @@ async function fetchCard(key) {
 export default function ChartHotspots({ svg, cards = {}, title }) {
   const boxRef = useRef(null);
   const [active, setActive] = useState(null); // { key, data, loading }
+  const [pos, setPos] = useState(null); // { left, top, side } — где показать поповер
   const hoverTimer = useRef(null);
+  const popRef = useRef(null);
 
   // Вставляем SVG как разметку. Строка приходит с нашего же сервера,
   // тегов script/style в ней нет — проверяем это здесь же.
@@ -37,8 +39,11 @@ export default function ChartHotspots({ svg, cards = {}, title }) {
   // Показ карточки по ключу: сначала ищем готовую в ответе /natal,
   // иначе — запрос /api/card. Объявлено до обработчиков, потому что
   // они замыкаются на эту функцию.
+  const requestRef = useRef(null); // координаты последнего события
+
   const showByKey = useCallback(async (key) => {
     if (!key) return;
+    if (requestRef.current) setPos(requestRef.current);
     // Локальные карточки из ответа /natal уже содержат и знак, и дом
     const local = cards[key] || cards[key.replace(/_\d+$/, '')];
     if (local) {
@@ -85,10 +90,23 @@ export default function ChartHotspots({ svg, cards = {}, title }) {
       return null;
     };
 
+    // Пересчёт позиции поповера: слева от курсора, но не за краем экрана
+    const computePos = (ev) => {
+      const box = boxRef.current;
+      if (!box) return null;
+      const r = box.getBoundingClientRect();
+      const x = ev.clientX || r.left + r.width / 2;
+      const y = ev.clientY || r.top + r.height / 2;
+      return { x, y, boxRect: { left: r.left, top: r.top, width: r.width, height: r.height } };
+    };
+
     const onClick = (ev) => {
       const hit = findHit(ev);
       const key = hit && hit.getAttribute('data-key');
-      if (key) showByKey(key);
+      if (key) {
+        requestRef.current = computePos(ev);
+        showByKey(key);
+      }
     };
 
     const onOver = (ev) => {
@@ -96,7 +114,10 @@ export default function ChartHotspots({ svg, cards = {}, title }) {
       if (!hit) return;
       clearTimeout(hoverTimer.current);
       const key = hit.getAttribute('data-key');
-      hoverTimer.current = setTimeout(() => showByKey(key), 280);
+      hoverTimer.current = setTimeout(() => {
+        requestRef.current = computePos(ev);
+        showByKey(key);
+      }, 280);
     };
 
     const onOut = () => clearTimeout(hoverTimer.current);
@@ -114,6 +135,34 @@ export default function ChartHotspots({ svg, cards = {}, title }) {
   }, [html, showByKey]);
 
   useEffect(() => () => clearTimeout(hoverTimer.current), []);
+
+  // Пересчёт позиции: поповер висит у точки клика, но не вылезает за экран.
+  // Считаем после рендера — размеры карточки зависят от содержимого.
+  useEffect(() => {
+    if (!active || !requestRef.current || !popRef.current) return;
+    const p = requestRef.current;
+    const pop = popRef.current;
+    const w = pop.offsetWidth || 340;
+    const h = pop.offsetHeight || 220;
+    const gap = 16;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    let left = p.x + gap;
+    let side = 'side';
+    if (left + w > vw - 12) {
+      // справа не помещается — ставим под курсором, по центру карты
+      left = Math.max(12, Math.min(p.x - w / 2, vw - w - 12));
+      side = 'below';
+    }
+    let top = side === 'below'
+      ? p.boxRect.top + p.boxRect.height + 10
+      : Math.min(Math.max(12, p.y - h / 2), vh - h - 12);
+    // если снизу не помещается — поднимаем над курсором
+    if (top + h > vh - 12) top = Math.max(12, vh - h - 12);
+
+    setPos({ left, top, side });
+  }, [active]);
 
   // Esc закрывает панель
   useEffect(() => {
@@ -138,7 +187,13 @@ export default function ChartHotspots({ svg, cards = {}, title }) {
       </p>
 
       {active && (
-        <div className={`card-panel${card ? '' : ' is-empty'}`} role="dialog" aria-live="polite">
+        <div
+          ref={popRef}
+          className={`card-panel card-popover${card ? '' : ' is-empty'}${pos && pos.side === 'below' ? ' is-below' : ''}`}
+          role="dialog"
+          aria-live="polite"
+          style={pos ? { left: `${pos.left}px`, top: `${pos.top}px` } : { visibility: 'hidden' }}
+        >
           <div className="card-panel-head">
             <span className="card-panel-title">
               {card

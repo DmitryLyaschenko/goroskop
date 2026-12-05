@@ -13,9 +13,14 @@
 from app.core.readings.action import ACTION, action_link
 from app.core.readings.character import CHARACTER, character_link
 from app.core.readings.feelings import FEELINGS, feelings_link
+from app.core.readings.depth import DEPTH, depth_link
+from app.core.readings.freedom import FREEDOM, freedom_link
 from app.core.readings.growth import GROWTH, growth_link
+from app.core.readings.inner import INNER, inner_link
+from app.core.readings.limits import LIMITS, limits_link
 from app.core.readings.home import HOME, home_link
 from app.core.readings.relations import RELATIONS, relations_link
+from app.core.readings.summary import SUMMARY, summary_link
 from app.core.readings.work import WORK, work_link
 from app.core.readings.love import LOVE, love_link
 from app.core.readings.mind import MIND, mind_link
@@ -77,13 +82,45 @@ SPHERES = {
         "texts": GROWTH,
         "link": growth_link,
     },
+    "limits": {
+        "title": "Ограничения и дисциплина",
+        "main": "Сатурн",
+        "texts": LIMITS,
+        "link": limits_link,
+    },
+    "freedom": {
+        "title": "Свобода и перемены",
+        "main": "Уран",
+        "texts": FREEDOM,
+        "link": freedom_link,
+    },
+    "depth": {
+        "title": "Глубина и кризисы",
+        "main": "Плутон + 8 дом",
+        "texts": DEPTH,
+        "link": depth_link,
+    },
+    "inner": {
+        "title": "Внутренняя жизнь",
+        "main": "Нептун + 12 дом",
+        "texts": INNER,
+        "link": inner_link,
+    },
+    "summary": {
+        "title": "Итог",
+        "main": "Солнце + Луна",
+        "texts": SUMMARY,
+        "link": summary_link,
+    },
 }
 
 __all__ = [
     "SPHERES",
     "CHARACTER", "FEELINGS", "MIND", "LOVE", "ACTION",
     "WORK", "HOME", "RELATIONS", "GROWTH",
+    "LIMITS", "FREEDOM", "DEPTH", "INNER", "SUMMARY",
     "character_link", "feelings_link", "mind_link", "love_link",
     "action_link", "work_link", "home_link",
     "relations_link", "growth_link",
+    "limits_link", "freedom_link", "depth_link", "inner_link", "summary_link",
 ]

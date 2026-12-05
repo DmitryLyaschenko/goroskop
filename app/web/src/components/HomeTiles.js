@@ -14,7 +14,7 @@ const GROUPS = [
     id: 'person',
     title: 'Разбор личности',
     note: 'Нужны дата, время и место рождения — чем точнее, тем вернее расчёт',
-    ids: ['natal', 'compat', 'numbers', 'matrix'],
+    ids: ['natal', 'reading', 'compat', 'numbers', 'matrix'],
   },
   {
     id: 'period',

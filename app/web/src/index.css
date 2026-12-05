@@ -1356,3 +1356,56 @@ details summary { cursor: pointer; color: var(--accent); }
     break-inside: avoid;
   }
 }
+
+/* ---- Полный разбор карты (ReadingView) ---- */
+.reading-view { margin-top: 0.5rem; }
+
+.reading-signs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+.reading-badge {
+  font-size: 0.85rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border, #2a3a34);
+  border-radius: 999px;
+  color: var(--text-secondary, #9fb3aa);
+}
+.reading-badge b { color: var(--text, #e8f0ec); font-weight: 600; margin-right: 0.25rem; }
+.reading-badge-muted { opacity: 0.75; }
+
+.reading-intro { margin-bottom: 1.5rem; }
+
+.reading-section {
+  padding-top: 1.25rem;
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--border, #22302b);
+}
+.reading-section:first-of-type { border-top: none; margin-top: 0.5rem; }
+
+.reading-transition {
+  font-style: italic;
+  color: var(--text-secondary, #9fb3aa);
+  margin: 0 0 0.75rem;
+}
+
+.reading-title { margin: 0 0 0.15rem; font-size: 1.15rem; }
+.reading-sub { margin: 0 0 0.75rem; font-size: 0.85rem; color: var(--text-secondary, #9fb3aa); }
+.reading-head { margin: 0 0 0.6rem; }
+.reading-link {
+  margin: 1rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--accent, #4fa37a);
+  background: rgba(79, 163, 122, 0.07);
+}
+
+.reading-facts { margin: 1rem 0 0; display: grid; gap: 0.5rem; }
+.reading-facts div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.75rem; }
+.reading-facts dt { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary, #9fb3aa); }
+.reading-facts dd { margin: 0; }
+
+@media (max-width: 620px) {
+  .reading-facts div { grid-template-columns: 1fr; gap: 0.1rem; }
+}

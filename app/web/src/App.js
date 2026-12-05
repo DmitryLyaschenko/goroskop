@@ -13,6 +13,7 @@ import HomeTiles from './components/HomeTiles';
 import DateOnlyFields from './components/DateOnlyFields';
 import NumbersView from './components/NumbersView';
 import MatrixView from './components/MatrixView';
+import ReadingView from './components/ReadingView';
 
 function App() {
   const [selected, setSelected] = useState(null); // id варианта
@@ -85,6 +86,11 @@ function App() {
         response = await fetch(`${API}/compatibility`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ person1: p1, person2: p2 }),
+        });
+      } else if (selected === 'reading') {
+        response = await fetch(`${API}/reading`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(await personPayload(person)),
         });
       } else if (selected === 'natal') {
         response = await fetch(`${API}/natal`, {
@@ -298,7 +304,29 @@ function App() {
           </ResultCard>
         )}
 
-        {result && result.description && selected !== 'numbers' && selected !== 'matrix' && (
+        {result && selected === 'reading' && result.sections && (
+          <ResultCard
+            className="print-section"
+            title="Полный разбор натальной карты"
+            subtitle={resultSubtitle() || `${result.sections_count} сфер`}
+            actions={
+              <>
+                <button type="button" className="pdf-btn"
+                  onClick={() => savePdf({ text: result.text, title: 'Полный разбор натальной карты' })}>
+                  Сохранить в PDF
+                </button>
+                <button type="button" className="link-btn" onClick={() => window.print()}>
+                  Печать
+                </button>
+              </>
+            }
+            footer="Разбор собран из готовых текстов без нейросети — результат не меняется от запроса к запросу"
+          >
+            <ReadingView data={result} />
+          </ResultCard>
+        )}
+
+        {result && result.description && selected !== 'numbers' && selected !== 'matrix' && selected !== 'reading' && (
           <ResultCard
             className="print-section"
             title={option ? option.title : 'Гороскоп'}

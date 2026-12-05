@@ -20,6 +20,7 @@ from app.core.calculations import (
 from app.core.numbers import calculate_numbers, meaning_for
 from app.core.matrix import calculate_matrix, arcana_meaning
 from app.core.biorhythm import calculate_biorhythm
+from app.core.reading import build_reading
 from app.core.cards import (
     get_card_by_key,
     get_angle_card,
@@ -300,6 +301,45 @@ async def card(key: str = "", planet: str = "", sign: str = "", aspect: str = ""
         raise HTTPException(status_code=404, detail=f"Подсказки нет: {key or planet + ' ' + sign or aspect}")
     return card_data
 
+
+
+@router.post("/reading")
+async def reading(data: BirthData):
+    """
+    Полный разбор натальной карты без нейросети.
+
+    Текст собирается из готовых словарей сфер: вступление, 14 сфер
+    по порядку, связки между точками, переходы и итог. Одинаковый
+    вход даёт одинаковый текст — это важно для проверки и для
+    повторных запросов.
+    """
+    lat, lon = _get_coords(data)
+    chart = calculate_natal_chart(
+        year=data.year,
+        month=data.month,
+        day=data.day,
+        hour=data.hour,
+        minute=data.minute,
+        tz_name=data.timezone,
+        lat=lat,
+        lon=lon
+    )
+    result = build_reading(chart)
+    save_history(data.user_key, "reading", "", result["title"], result["text"])
+    return result
+
+
+@router.get("/reading/sections")
+async def reading_sections():
+    """Список сфер разбора в порядке вывода — для интерфейса."""
+    from app.core.readings import SPHERES
+    return {
+        "count": len(SPHERES),
+        "items": [
+            {"key": k, "title": v["title"], "main": v["main"]}
+            for k, v in SPHERES.items()
+        ],
+    }
 
 @router.get("/cards/stats")
 async def cards_stat():

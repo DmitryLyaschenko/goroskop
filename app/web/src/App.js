@@ -8,6 +8,7 @@ import { savePdf } from './lib/export';
 import PersonFields from './components/PersonFields';
 import ResultCard, { ResultText } from './components/ResultCard';
 import ChartHotspots from './components/ChartHotspots';
+import BiorhythmView from './components/BiorhythmView';
 import HomeTiles from './components/HomeTiles';
 import DateOnlyFields from './components/DateOnlyFields';
 import NumbersView from './components/NumbersView';
@@ -89,6 +90,18 @@ function App() {
         response = await fetch(`${API}/natal`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(await personPayload(person)),
+        });
+      } else if (selected === 'biorhythm') {
+        // Биоритмам нужна только дата рождения: циклы считаются от неё
+        const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(person.date || '');
+        if (!m) throw new Error('Укажите дату рождения в формате ДД.ММ.ГГГГ.');
+        response = await fetch(`${API}/biorhythm`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            day: parseInt(m[1]), month: parseInt(m[2]), year: parseInt(m[3]),
+            timezone: person.timezone || 'Europe/Moscow',
+            user_key: getUserKey(),
+          }),
         });
       } else if (selected === 'numbers' || selected === 'matrix') {
         // Числа и матрица считаются по дате рождения — время и место не нужны
@@ -220,7 +233,8 @@ function App() {
               <PersonFields person={person} onChange={setPerson} />
             )}
 
-            {option && (option.needs === 'numbers' || option.needs === 'matrix') && (
+            {option && (option.needs === 'numbers' || option.needs === 'matrix'
+              || option.needs === 'biorhythm') && (
               <DateOnlyFields
                 person={person}
                 onChange={setPerson}
@@ -263,6 +277,24 @@ function App() {
             footer="Методик матрицы несколько; здесь показан расчёт по трём исходным арканам"
           >
             <MatrixView data={result} />
+          </ResultCard>
+        )}
+
+        {result && selected === 'biorhythm' && result.cycles && (
+          <ResultCard
+            className="print-section"
+            title="Биоритмы"
+            subtitle={`${result.birth_date} → ${result.target_date}`}
+            actions={
+              <>
+                <button type="button" className="link-btn" onClick={() => window.print()}>
+                  Печать
+                </button>
+              </>
+            }
+            footer="Биоритмы считаются строго по формуле, без ИИ — результат не меняется от запроса к запросу"
+          >
+            <BiorhythmView data={result} />
           </ResultCard>
         )}
 

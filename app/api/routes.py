@@ -19,6 +19,7 @@ from app.core.calculations import (
 )
 from app.core.numbers import calculate_numbers, meaning_for
 from app.core.matrix import calculate_matrix, arcana_meaning
+from app.core.biorhythm import calculate_biorhythm
 from app.core.cards import (
     get_card_by_key,
     get_angle_card,
@@ -161,6 +162,61 @@ class MatrixRequest(BaseModel):
         return self
 
 
+class BiorhythmRequest(BaseModel):
+    """
+    Биоритмы: дата рождения и дата, на которую считать.
+
+    target_day/month/year необязательны — без них берётся сегодняшняя дата
+    по часовому поясу пользователя (timezone), а не по времени сервера.
+    """
+    day: int = Field(..., ge=1, le=31)
+    month: int = Field(..., ge=1, le=12)
+    year: int = Field(..., ge=1900, le=2100)
+    target_day: Optional[int] = Field(None, ge=1, le=31)
+    target_month: Optional[int] = Field(None, ge=1, le=12)
+    target_year: Optional[int] = Field(None, ge=1900, le=2200)
+    timezone: str = Field("Europe/Moscow", max_length=64)
+    days_ahead: int = Field(14, ge=0, le=90)
+    user_key: str = Field("", max_length=100)
+
+    @model_validator(mode="after")
+    def _check_dates(self):
+        try:
+            self._birth()
+        except ValueError:
+            raise ValueError(f"несуществующая дата рождения: {self.day:02d}.{self.month:02d}.{self.year}")
+        if self.target_day is not None:
+            if self.target_month is None or self.target_year is None:
+                raise ValueError("для целевой даты нужны день, месяц и год")
+            try:
+                self._target()
+            except ValueError:
+                raise ValueError(
+                    f"несуществующая целевая дата: "
+                    f"{self.target_day:02d}.{self.target_month:02d}.{self.target_year}"
+                )
+        return self
+
+    @field_validator("timezone")
+    @classmethod
+    def _check_timezone(cls, v: str) -> str:
+        try:
+            ZoneInfo(v)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise ValueError(f"неизвестный часовой пояс: {v}")
+        return v
+
+    def _birth(self) -> date:
+        return date(self.year, self.month, self.day)
+
+    def _target(self) -> date:
+        if self.target_day is None:
+            # «Сегодня» по поясу пользователя
+            from datetime import datetime
+            return datetime.now(ZoneInfo(self.timezone)).date()
+        return date(self.target_year, self.target_month, self.target_day)
+
+
 # Helper to fill missing lat/lon from timezone? We'll keep simple: use defaults if not provided.
 def _get_coords(data: BirthData) -> tuple[float, float]:
     lat = data.latitude if data.latitude is not None else 55.7558  # Moscow default
@@ -245,6 +301,31 @@ async def card(key: str = "", planet: str = "", sign: str = "", aspect: str = ""
 async def cards_stat():
     """Сколько карточек написано — для проверки полноты."""
     return cards_stats()
+
+
+@router.post("/biorhythm")
+async def biorhythm(req: BiorhythmRequest):
+    """
+    Биоритмы на дату: три цикла, график и критические дни.
+
+    Считается кодом, без LLM: повторный запрос даёт тот же ответ.
+    """
+    birth = req._birth()
+    target = req._target()
+    if birth > target:
+        raise HTTPException(
+            status_code=422,
+            detail="Дата рождения позже даты расчёта — биоритмы считаются только вперёд",
+        )
+    data = calculate_biorhythm(birth, target, req.days_ahead)
+    save_history(
+        req.user_key,
+        "biorhythm",
+        "",
+        f"Биоритмы на {target.isoformat()}",
+        data["summary"],
+    )
+    return data
 
 @router.post("/numbers")
 async def numbers(req: NumbersRequest):

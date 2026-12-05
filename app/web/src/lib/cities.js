@@ -34,6 +34,7 @@ const OPTIONS = [
   { id: 'natal',    title: 'Личная натальная карта', desc: 'Полный разбор личности',    needs: 'full', group: 'extra' },
   { id: 'numbers',  title: 'Числа',              desc: 'Нумерология и квадрат Пифагора', needs: 'numbers', group: 'person' },
   { id: 'matrix',   title: 'Матрица судьбы',     desc: '22 аркана и четыре сферы',      needs: 'matrix',  group: 'person' },
+  { id: 'biorhythm', title: 'Биоритмы',          desc: 'Силы, настроение и внимание по дням', needs: 'biorhythm', group: 'person' },
 ];
 
 const KINDS = [

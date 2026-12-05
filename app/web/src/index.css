@@ -1157,3 +1157,187 @@ details summary { cursor: pointer; color: var(--accent); }
     break-inside: avoid;
   }
 }
+
+/* ---------- Биоритмы ---------- */
+
+.bio-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.bio-date {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.bio-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.bio-card {
+  padding: 0.85rem 0.95rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border, #2a3632);
+  border-radius: 10px;
+}
+
+.bio-card.up {
+  border-left: 3px solid #7fc98a;
+}
+
+.bio-card.down {
+  border-left: 3px solid #d98b8b;
+}
+
+.bio-card.crit {
+  border-left: 3px solid #e0b040;
+}
+
+.bio-card.flat {
+  border-left: 3px solid var(--border, #2a3632);
+}
+
+.bio-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.5rem;
+}
+
+.bio-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: 0 0 auto;
+}
+
+.bio-name {
+  font-size: 0.9rem;
+  flex: 1;
+}
+
+.bio-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.bio-bar {
+  position: relative;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 0.45rem;
+}
+
+.bio-bar-mid {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.bio-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  opacity: 0.85;
+}
+
+.bio-level {
+  margin: 0 0 0.35rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.bio-text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.bio-summary {
+  margin: 0;
+  padding: 0.75rem 0.95rem;
+  background: rgba(212, 175, 55, 0.07);
+  border-left: 3px solid var(--gold, #d4af37);
+  border-radius: 8px;
+  font-size: 0.92rem;
+}
+
+.bio-graph {
+  margin-top: 0.2rem;
+}
+
+.bio-chart {
+  width: 100%;
+  height: auto;
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 10px;
+}
+
+.bio-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.bio-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.bio-critical {
+  padding: 0.75rem 0.95rem;
+  background: rgba(224, 176, 64, 0.07);
+  border: 1px solid rgba(224, 176, 64, 0.25);
+  border-radius: 8px;
+}
+
+.bio-critical-title {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+  color: #e0b040;
+}
+
+.bio-critical ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.88rem;
+}
+
+.bio-critical li {
+  margin-bottom: 0.2rem;
+}
+
+.bio-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+@media print {
+  .bio-chart {
+    background: none;
+  }
+
+  .bio-card {
+    break-inside: avoid;
+  }
+}

@@ -567,16 +567,42 @@ def generate_chart_svg(chart_data: Dict, size: int = 560) -> str:
         parts.append(f'<text x="{lx:.1f}" y="{ly:.1f}" fill="#e8e4dc" font-size="9.5" '
                      f'font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">{label}</text>')
 
+        # --- Зона нажатия: невидимый круг вокруг планеты и подписи ---
+        # Ключ карточки: Планета_Знак_Дом (без дома — Планета_Знак).
+        # fill="transparent" обязателен: без него область не ловит события.
+        sign_name = SIGNS[int(lon // 30) % 12]
+        house_num = d.get("house")
+        key = f"{name}_{sign_name}_{house_num}" if house_num else f"{name}_{sign_name}"
+        hx, hy = xy(lon, r + 6)
+        parts.append(
+            f'<circle class="hit" data-key="{key}" data-planet="{name}" '
+            f'cx="{hx:.1f}" cy="{hy:.1f}" r="17" fill="transparent" '
+            f'stroke="none" style="cursor:pointer">'
+            f'<title>{name}: {sign_name}</title></circle>'
+        )
+
     # --- ASC / MC метки ---
     if asc_lon:
         ax, ay = xy(asc_lon, R_out + 4)
         parts.append(f'<text x="{ax:.1f}" y="{ay:.1f}" fill="#d4af37" font-size="11" '
                      f'font-weight="bold" font-family="Georgia,serif" text-anchor="middle" dominant-baseline="middle">ASC</text>')
+        asc_sign = SIGNS[int(asc_lon // 30) % 12]
+        parts.append(
+            f'<circle class="hit" data-key="ASC_{asc_sign}" data-angle="ASC" '
+            f'cx="{ax:.1f}" cy="{ay:.1f}" r="18" fill="transparent" '
+            f'stroke="none" style="cursor:pointer"><title>Асцендент: {asc_sign}</title></circle>'
+        )
     mc = chart_data.get("mc") or {}
     if mc.get("longitude") is not None:
         mx2, my2 = xy(mc["longitude"], R_out + 4)
         parts.append(f'<text x="{mx2:.1f}" y="{my2:.1f}" fill="#d4af37" font-size="11" '
                      f'font-weight="bold" font-family="Georgia,serif" text-anchor="middle" dominant-baseline="middle">MC</text>')
+        mc_sign = SIGNS[int(mc["longitude"] // 30) % 12]
+        parts.append(
+            f'<circle class="hit" data-key="MC_{mc_sign}" data-angle="MC" '
+            f'cx="{mx2:.1f}" cy="{my2:.1f}" r="18" fill="transparent" '
+            f'stroke="none" style="cursor:pointer"><title>Середина неба: {mc_sign}</title></circle>'
+        )
 
     parts.append('</svg>')
     return "".join(parts)

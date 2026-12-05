@@ -6,7 +6,8 @@ import { getUserKey, gmtToTz, resolveCity, emptyPerson } from './lib/utils';
 import { tidy } from './lib/text';
 import { savePdf } from './lib/export';
 import PersonFields from './components/PersonFields';
-import ResultCard, { ChartImage, ResultText } from './components/ResultCard';
+import ResultCard, { ResultText } from './components/ResultCard';
+import ChartHotspots from './components/ChartHotspots';
 import HomeTiles from './components/HomeTiles';
 import DateOnlyFields from './components/DateOnlyFields';
 import NumbersView from './components/NumbersView';
@@ -283,7 +284,7 @@ function App() {
             }
             footer="Толкование носит развлекательный характер и не является предсказанием"
           >
-            <ChartImage svg={result.svg} />
+            <ChartHotspots svg={result.svg} cards={result.cards || {}} title={option ? option.title : 'Натальная карта'} />
             <ResultText text={tidy(result.description)} />
           </ResultCard>
         )}

@@ -358,3 +358,26 @@ def test_sky_today_contract(client):
     assert "angle" in body["sky_data"]["moon_phase"]
     r2 = client.post("/api/sky_today", json={"latitude": 91})
     assert r2.status_code == 422
+
+
+def test_svg_has_hit_zones(client):
+    """В SVG есть невидимые зоны нажатия с ключами карточек."""
+    import re
+    svg = client.post("/api/natal", json=BIRTH).json()["svg"]
+    keys = re.findall(r'data-key="([^"]+)"', svg)
+    # 10 планет + ASC + MC (без Сев.узла — у него нет карточки)
+    assert len(keys) >= 11, keys
+    assert any(k.startswith("ASC_") for k in keys)
+    assert any(k.startswith("MC_") for k in keys)
+    assert all("_" in k for k in keys)
+
+
+def test_svg_hit_keys_resolve_to_cards(client):
+    """Каждый ключ в SVG, кроме узла, открывается через /api/card."""
+    import re
+    from urllib.parse import quote
+    svg = client.post("/api/natal", json=BIRTH).json()["svg"]
+    keys = [k for k in re.findall(r'data-key="([^"]+)"', svg) if "узел" not in k]
+    for key in keys:
+        r = client.get(f"/api/card?key={quote(key)}")
+        assert r.status_code == 200, f"{key}: {r.status_code}"

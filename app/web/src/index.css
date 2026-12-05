@@ -950,3 +950,168 @@ details summary { cursor: pointer; color: var(--accent); }
   .numbers-grid, .matrix-grid { grid-template-columns: repeat(2, 1fr); }
   .pyth-square { max-width: 320px; }
 }
+
+/* ---------- Карта с подсказками ---------- */
+
+.chart-hotspots {
+  margin: 0 0 1.5rem;
+}
+
+.chart-inline {
+  text-align: center;
+  line-height: 0;
+}
+
+.chart-inline svg {
+  max-width: 100%;
+  height: auto;
+  width: 100%;
+  border-radius: 12px;
+}
+
+/* Зона нажатия: сама фигура прозрачна, подсветка — только при наведении */
+.chart-inline .hit {
+  transition: fill 140ms ease;
+}
+
+.chart-inline .hit:hover,
+.chart-inline .hit:focus {
+  fill: rgba(212, 175, 55, 0.18);
+  outline: none;
+}
+
+.chart-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* ---------- Панель карточки ---------- */
+
+.card-panel {
+  margin-top: 0.9rem;
+  padding: 1rem 1.15rem;
+  background: var(--bg-card, #141a17);
+  border: 1px solid var(--border, #2a3632);
+  border-left: 3px solid var(--gold, #d4af37);
+  border-radius: 10px;
+}
+
+.card-panel.is-empty {
+  border-left-color: var(--border, #2a3632);
+}
+
+.card-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.card-panel-title {
+  font-family: Georgia, serif;
+  font-size: 1.02rem;
+  color: var(--gold, #d4af37);
+}
+
+.card-panel-close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.2rem;
+}
+
+.card-panel-close:hover {
+  color: var(--text-primary, #e8e4dc);
+}
+
+.card-panel-note {
+  margin: 0.2rem 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.card-panel-body p {
+  margin: 0 0 0.65rem;
+  font-size: 0.94rem;
+  line-height: 1.62;
+}
+
+.card-panel-head-line {
+  font-weight: 600;
+  color: var(--text-primary, #e8e4dc);
+}
+
+.card-panel-lead {
+  color: var(--gold, #d4af37);
+  font-style: italic;
+}
+
+.card-panel-meta {
+  font-size: 0.82rem !important;
+  color: var(--text-secondary);
+}
+
+.card-panel-house {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px dashed var(--border, #2a3632);
+}
+
+.card-panel-house-title {
+  font-size: 0.85rem !important;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem !important;
+}
+
+.card-panel-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.card-tag {
+  font-size: 0.84rem !important;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  margin: 0 !important;
+}
+
+.card-tag.plus {
+  background: rgba(76, 175, 80, 0.12);
+  color: #7fc98a;
+}
+
+.card-tag.minus {
+  background: rgba(224, 85, 85, 0.12);
+  color: #d98b8b;
+}
+
+/* На телефоне подсказка не всплывает сбоку, а идёт под картой — как есть */
+@media (max-width: 640px) {
+  .card-panel {
+    padding: 0.85rem 0.9rem;
+  }
+
+  .card-panel-body p {
+    font-size: 0.9rem;
+  }
+}
+
+@media print {
+  .chart-hint,
+  .card-panel-close {
+    display: none;
+  }
+
+  .card-panel {
+    border: 1px solid #ccc;
+    break-inside: avoid;
+  }
+}

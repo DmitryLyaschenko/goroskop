@@ -19,6 +19,13 @@ from app.core.calculations import (
 )
 from app.core.numbers import calculate_numbers, meaning_for
 from app.core.matrix import calculate_matrix, arcana_meaning
+from app.core.cards import (
+    get_card_by_key,
+    get_angle_card,
+    get_aspect_card,
+    planets_in_signs,
+    stats as cards_stats,
+)
 from app.core.llm import (
     generate_horoscope_text,
     generate_personality_text,
@@ -191,8 +198,53 @@ async def natal(data: BirthData):
     return {
         "chart_data": chart,
         "description": personality,
-        "svg": svg
+        "svg": svg,
+        "cards": planets_in_signs(chart),
     }
+
+
+@router.get("/card")
+async def card(key: str = "", planet: str = "", sign: str = "", aspect: str = ""):
+    """
+    Карточка-подсказка по ключу.
+
+    Форматы key:
+      «Венера_Телец»      — планета в знаке (третий сегмент-дом пока отбрасывается)
+      «ASC_Овен» / «MC_Овен» — угол в знаке
+      «Солнце-Луна»      — аспект между планетами (порядок любой)
+
+    Либо те же данные через параметры planet+sign или a+b в aspect.
+    Если текста нет — 404 с пояснением, а не пустая заглушка.
+    """
+    if key:
+        if "-" in key:
+            a, _, b = key.partition("-")
+            card_data = get_aspect_card(a.strip(), b.strip())
+        elif "_" in key:
+            head, _, rest = key.partition("_")
+            if head in ("ASC", "MC"):
+                card_data = get_angle_card(head, rest)
+            else:
+                card_data = get_card_by_key(key)
+        else:
+            card_data = None
+    elif planet and sign:
+        card_data = get_card_by_key(f"{planet}_{sign}")
+    elif aspect and "-" in aspect:
+        a, _, b = aspect.partition("-")
+        card_data = get_aspect_card(a.strip(), b.strip())
+    else:
+        raise HTTPException(status_code=422, detail="Нужен key или planet+sign, либо aspect")
+
+    if not card_data:
+        raise HTTPException(status_code=404, detail=f"Подсказки нет: {key or planet + ' ' + sign or aspect}")
+    return card_data
+
+
+@router.get("/cards/stats")
+async def cards_stat():
+    """Сколько карточек написано — для проверки полноты."""
+    return cards_stats()
 
 @router.post("/numbers")
 async def numbers(req: NumbersRequest):

@@ -93,6 +93,71 @@ def test_natal_required_fields(client):
     assert "ЗАГЛУШКА" in body["description"], "описание пришло не от LLM-слоя"
 
 
+def test_natal_returns_cards(client):
+    """Ответ /natal отдаёт готовые карточки по планетам в знаках."""
+    body = client.post("/api/natal", json=BIRTH).json()
+    cards = body.get("cards")
+    assert isinstance(cards, dict) and cards, "карточки не пришли"
+    for key, card in cards.items():
+        assert "_" in key
+        assert card["key"] == key
+        for field in ("head", "lead", "body", "plus", "minus"):
+            assert card.get(field), f"{key}: пустое {field}"
+
+
+def test_card_endpoint_planet(client):
+    """GET /api/card по ключу планеты в знаке."""
+    r = client.get("/api/card", params={"key": "Венера_Телец"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["key"] == "Венера_Телец"
+    assert body["head"] and body["body"]
+
+
+def test_card_endpoint_by_params(client):
+    """Тот же ответ через planet+sign."""
+    r = client.get("/api/card", params={"planet": "Венера", "sign": "Телец"})
+    assert r.status_code == 200
+    assert r.json()["key"] == "Венера_Телец"
+
+
+def test_card_endpoint_angle(client):
+    """Ключ угла: ASC_Овен."""
+    r = client.get("/api/card", params={"key": "ASC_Овен"})
+    assert r.status_code == 200
+    assert r.json()["angle"] == "ASC"
+
+
+def test_card_endpoint_aspect(client):
+    """Ключ аспекта: порядок планет любой."""
+    r = client.get("/api/card", params={"key": "Луна-Солнце"})
+    assert r.status_code == 200
+    assert r.json()["key"] == "Солнце-Луна"
+
+
+def test_card_endpoint_missing(client):
+    """Нет текста — 404, а не пустая заглушка."""
+    r = client.get("/api/card", params={"key": "Луна_Юпитер"})
+    assert r.status_code == 404
+    assert "Подсказки нет" in r.json()["detail"]
+
+
+def test_card_endpoint_no_params(client):
+    """Без параметров — 422 с пояснением."""
+    r = client.get("/api/card")
+    assert r.status_code == 422
+
+
+def test_cards_stats_endpoint(client):
+    """Служебная сводка по полноте карточек."""
+    r = client.get("/api/cards/stats")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total_cards"] == 120
+    assert body["angle_cards"] == 24
+    assert body["aspects"] > 0
+
+
 def test_natal_chart_data_contract(client):
     """Внутри chart_data — всё, что обещано контрактом расчёта."""
     chart = client.post("/api/natal", json=BIRTH).json()["chart_data"]

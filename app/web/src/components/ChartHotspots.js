@@ -34,6 +34,9 @@ export default function ChartHotspots({ svg, cards = {}, title }) {
   // тегов script/style в ней нет — проверяем это здесь же.
   const html = String(svg || '').replace(/<\s*(script|foreignObject)/gi, '&lt;$1');
 
+  // Показ карточки по ключу: сначала ищем готовую в ответе /natal,
+  // иначе — запрос /api/card. Объявлено до обработчиков, потому что
+  // они замыкаются на эту функцию.
   const showByKey = useCallback(async (key) => {
     if (!key) return;
     // Локальные карточки из ответа /natal уже содержат и знак, и дом
@@ -51,24 +54,64 @@ export default function ChartHotspots({ svg, cards = {}, title }) {
     }
   }, [cards]);
 
-  const onClick = (e) => {
-    const el = e.target.closest ? e.target.closest('.hit') : null;
-    if (!el) return;
-    showByKey(el.getAttribute('data-key'));
-  };
+  // Обработчики вешаем на сам SVG-узел после вставки.
+  // React-onClick на контейнере ненадёжен: разметка из dangerousSetInnerHTML
+  // живёт вне React-дерева, а браузеры по-разному ведут события для inline-SVG.
+  // Плюс — регистрируем поиск зоны по координатам: если target не даёт
+  // ближайший .hit (некоторые браузеры отдают сам <text> или <title>),
+  // берём элемент под точкой через elementFromPoint.
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return undefined;
+    const svgEl = box.querySelector('svg');
+    if (!svgEl) return undefined;
 
-  const onOver = (e) => {
-    const el = e.target.closest ? e.target.closest('.hit') : null;
-    if (!el) return;
-    clearTimeout(hoverTimer.current);
-    const key = el.getAttribute('data-key');
-    // Небольшая задержка: не мигать карточкой при проезде мышью
-    hoverTimer.current = setTimeout(() => showByKey(key), 280);
-  };
+    const findHit = (ev) => {
+      const t = ev.target;
+      let hit = t && t.closest ? t.closest('.hit') : null;
+      if (hit) return hit;
+      // запасной путь: ищем зону под курсором
+      if (typeof document.elementFromPoint !== 'function') return null;
+      const els = document.elementsFromPoint
+        ? document.elementsFromPoint(ev.clientX, ev.clientY)
+        : [document.elementFromPoint(ev.clientX, ev.clientY)];
+      for (const el of els) {
+        if (el && el.classList && el.classList.contains('hit')) return el;
+        if (el && el.closest) {
+          const h = el.closest('.hit');
+          if (h) return h;
+        }
+      }
+      return null;
+    };
 
-  const onOut = () => {
-    clearTimeout(hoverTimer.current);
-  };
+    const onClick = (ev) => {
+      const hit = findHit(ev);
+      const key = hit && hit.getAttribute('data-key');
+      if (key) showByKey(key);
+    };
+
+    const onOver = (ev) => {
+      const hit = findHit(ev);
+      if (!hit) return;
+      clearTimeout(hoverTimer.current);
+      const key = hit.getAttribute('data-key');
+      hoverTimer.current = setTimeout(() => showByKey(key), 280);
+    };
+
+    const onOut = () => clearTimeout(hoverTimer.current);
+
+    svgEl.addEventListener('click', onClick);
+    svgEl.addEventListener('pointerdown', onClick);
+    svgEl.addEventListener('mouseover', onOver);
+    svgEl.addEventListener('mouseout', onOut);
+    return () => {
+      svgEl.removeEventListener('click', onClick);
+      svgEl.removeEventListener('pointerdown', onClick);
+      svgEl.removeEventListener('mouseover', onOver);
+      svgEl.removeEventListener('mouseout', onOut);
+    };
+  }, [html, showByKey]);
 
   useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
@@ -86,9 +129,6 @@ export default function ChartHotspots({ svg, cards = {}, title }) {
       <div
         ref={boxRef}
         className="chart-inline"
-        onClick={onClick}
-        onMouseOver={onOver}
-        onMouseOut={onOut}
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: html }}
       />

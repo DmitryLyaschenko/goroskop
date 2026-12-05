@@ -381,3 +381,15 @@ def test_svg_hit_keys_resolve_to_cards(client):
     for key in keys:
         r = client.get(f"/api/card?key={quote(key)}")
         assert r.status_code == 200, f"{key}: {r.status_code}"
+
+
+def test_no_use_statement_breaks_css_selectors(client):
+    """
+    В SVG не должно быть <use> и внешних ссылок: inline-вставка
+    через innerHTML ломается на href="#id" и id-селекторах.
+    """
+    svg = client.post("/api/natal", json=BIRTH).json()["svg"]
+    assert "<use" not in svg
+    assert "xlink" not in svg
+    # id внутри SVG допустимы, но не для позиционирования зон
+    assert 'class="hit"' in svg

@@ -431,3 +431,26 @@ def test_aspect_marker_count_matches_known_pairs(client):
     )
     marks = re.findall(r'class="hit hit-aspect" data-key="[^"]+"', body["svg"])
     assert len(marks) == expected
+
+
+def test_no_hit_zones_without_cards(client):
+    """
+    На карте не должно быть зон, которые открывают пустоту.
+    Точка без текста (например, Северный узел) остаётся без кружка.
+    """
+    import re
+    body = client.post("/api/natal", json=BIRTH).json()
+    zone_keys = [k for k in re.findall(r'data-key="([^"]+)"', body["svg"]) if "|" not in k]
+    for key in zone_keys:
+        # узел не должен попадать в зоны вовсе
+        assert "узел" not in key, f"зона без текста: {key}"
+
+
+def test_angles_resolvable(client):
+    """ASC и MC открываются через /api/card — иначе попап покажет пустоту."""
+    from urllib.parse import quote
+    from app.core.cards import SIGNS
+    for angle in ("ASC", "MC"):
+        for sign in SIGNS:
+            r = client.get(f"/api/card?key={quote(angle + '_' + sign)}")
+            assert r.status_code == 200, f"{angle}_{sign}: {r.status_code}"

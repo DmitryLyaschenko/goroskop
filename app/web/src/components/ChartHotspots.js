@@ -13,6 +13,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 const API = '/goroskop/api';
 
+// Планеты и точки, для которых текстов нет и не планируется:
+// у Северного узла нет трактовки по знаку, у Южного — тоже.
+const NO_CARD_MARKERS = ['Сев.узел', 'Юж.узел', 'Южный узел', 'Лилит', 'Хирон'];
+
 // Серверный кеш: одну карточку за сессию тянем один раз.
 const cache = new Map();
 
@@ -43,9 +47,16 @@ export default function ChartHotspots({ svg, cards = {}, title }) {
 
   const showByKey = useCallback(async (key) => {
     if (!key) return;
+    // Узел и другие точки без текста не открываем: на сервере карточки нет,
+    // а показывать «текста пока нет» — значит обещать то, чего не будет.
+    if (NO_CARD_MARKERS.some((m) => key.includes(m))) return;
     if (requestRef.current) setPos(requestRef.current);
     // Локальные карточки из ответа /natal уже содержат и знак, и дом
-    const local = cards[key] || cards[key.replace(/_\d+$/, '')];
+    // Локально лежат только карточки планет из ответа /natal.
+    // Углы (ASC/MC) и связи (аспекты) ищем на сервере — там они есть,
+    // но в ответе карты их нет, чтобы не гонять лишние килобайты.
+    const canBeLocal = !key.startsWith('ASC_') && !key.startsWith('MC_') && !key.includes('|');
+    const local = canBeLocal ? (cards[key] || cards[key.replace(/_\d+$/, '')]) : null;
     if (local) {
       setActive({ key, data: local, loading: false, isAspect: key.includes('|') });
       return;
@@ -211,7 +222,7 @@ export default function ChartHotspots({ svg, cards = {}, title }) {
 
           {active.missing && (
             <p className="card-panel-note">
-              Для этой точки текста пока нет — добавлю отдельным заходом.
+              Для этой точки подсказки нет.
             </p>
           )}
 

@@ -610,13 +610,18 @@ def generate_chart_svg(chart_data: Dict, size: int = 560) -> str:
         sign_name = SIGNS[int(lon // 30) % 12]
         house_num = d.get("house")
         key = f"{name}_{sign_name}_{house_num}" if house_num else f"{name}_{sign_name}"
-        hx, hy = xy(lon, r + 6)
-        parts.append(
-            f'<circle class="hit" data-key="{key}" data-planet="{name}" '
-            f'cx="{hx:.1f}" cy="{hy:.1f}" r="17" fill="transparent" '
-            f'stroke="none" style="cursor:pointer">'
-            f'<title>{name}: {sign_name}</title></circle>'
-        )
+        # Зона ставится только там, где есть готовый текст. Точка без
+        # карточки остаётся без невидимого круга: пустая подсказка хуже,
+        # чем её отсутствие.
+        from app.core.cards import get_card as _get_card
+        if _get_card(name, sign_name):
+            hx, hy = xy(lon, r + 6)
+            parts.append(
+                f'<circle class="hit" data-key="{key}" data-planet="{name}" '
+                f'cx="{hx:.1f}" cy="{hy:.1f}" r="17" fill="transparent" '
+                f'stroke="none" style="cursor:pointer">'
+                f'<title>{name}: {sign_name}</title></circle>'
+            )
 
     # --- ASC / MC метки ---
     if asc_lon:

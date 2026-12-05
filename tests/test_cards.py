@@ -249,3 +249,73 @@ def test_stats_shape():
     assert s["angle_cards"] == 24
     assert s["aspects"] == len(ASPECTS)
     assert set(s["per_planet"]) == set(PLANETS)
+
+
+# ---------- Карточки планет в домах ----------
+
+from app.core.cards import BY_PLANET_HOUSE, get_house_card
+
+
+def test_house_cards_total():
+    """По 12 домов на каждую из 10 планет."""
+    assert len(BY_PLANET_HOUSE) == 10
+    assert sum(len(v) for v in BY_PLANET_HOUSE.values()) == 120
+    assert stats()["house_cards"] == 120
+    assert stats()["grand_total"] == 279
+
+
+@pytest.mark.parametrize("planet", PLANETS)
+def test_house_cards_complete(planet):
+    """Все 12 домов на месте и все поля заполнены."""
+    cards = BY_PLANET_HOUSE[planet]
+    assert sorted(cards) == list(range(1, 13))
+    for house in range(1, 13):
+        card = cards[house]
+        for field in REQUIRED:
+            assert card.get(field), f"{planet} в {house} доме: пустое {field}"
+
+
+def test_house_card_returns_context():
+    card = get_house_card("Венера", 7)
+    assert card["key"] == "Венера_7"
+    assert card["house"] == 7
+    assert card["house_meaning"] and card["planet_meaning"]
+
+
+def test_house_card_invalid():
+    """Нет такого дома или планеты — None, без подстановки."""
+    assert get_house_card("Венера", 0) is None
+    assert get_house_card("Венера", 13) is None
+    assert get_house_card("Сев.узел", 5) is None
+    assert get_house_card("Венера", "abc") is None
+
+
+def test_key_with_house_adds_house_card():
+    """Ключ «Венера_Телец_7» отдаёт карточку знака плюс блок дома."""
+    card = get_card_by_key("Венера_Телец_7")
+    assert card["key"] == "Венера_Телец"
+    assert card["house"] == 7
+    assert card["house_card"]["head"]
+
+
+def test_key_with_bad_house_keeps_sign_card():
+    """Неверный дом не ломает карточку знака."""
+    card = get_card_by_key("Венера_Телец_15")
+    assert card["key"] == "Венера_Телец"
+    assert "house_card" not in card
+
+
+def test_planets_in_signs_with_houses():
+    """Если в карте есть дом — ключ тройной и есть блок дома."""
+    chart = {"planets": {"Марс": {"longitude": 342.0, "house": 8}}}
+    cards = planets_in_signs(chart)
+    key = "Марс_Рыбы_8"
+    assert key in cards
+    assert cards[key]["house"] == 8
+    assert cards[key]["house_card"]["head"]
+
+
+def test_planets_in_signs_without_houses():
+    """Без домов (нет времени рождения) — ключи двойные."""
+    chart = {"planets": {"Марс": {"longitude": 342.0}}}
+    assert list(planets_in_signs(chart)) == ["Марс_Рыбы"]

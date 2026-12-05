@@ -23,6 +23,16 @@ from app.core.cards_data.neptune import NEPTUNE
 from app.core.cards_data.pluto import PLUTO
 from app.core.cards_data.angles import ASCENDANT, MC
 from app.core.cards_data.aspects import ASPECTS, PAIR_ORDER, ASPECT_NATURE
+from app.core.cards_data.sun_houses import SUN_HOUSES
+from app.core.cards_data.moon_houses import MOON_HOUSES
+from app.core.cards_data.mercury_houses import MERCURY_HOUSES
+from app.core.cards_data.venus_houses import VENUS_HOUSES
+from app.core.cards_data.mars_houses import MARS_HOUSES
+from app.core.cards_data.jupiter_houses import JUPITER_HOUSES
+from app.core.cards_data.saturn_houses import SATURN_HOUSES
+from app.core.cards_data.uranus_houses import URANUS_HOUSES
+from app.core.cards_data.neptune_houses import NEPTUNE_HOUSES
+from app.core.cards_data.pluto_houses import PLUTO_HOUSES
 
 SIGNS = [
     "Овен", "Телец", "Близнецы", "Рак", "Лев", "Дева",
@@ -114,7 +124,16 @@ def get_card_by_key(key: str) -> Optional[Dict]:
     parts = str(key).split("_")
     if len(parts) < 2:
         return None
-    return get_card(parts[0], parts[1])
+    planet, sign, house = parts[0], parts[1], (parts[2] if len(parts) > 2 else "")
+    card = get_card(planet, sign)
+    if card and house:
+        hcard = get_house_card(planet, house)
+        if hcard:
+            # Знак — главное, дом — дополнение: какая область жизни задействована
+            card["house"] = hcard["house"]
+            card["house_meaning"] = hcard["house_meaning"]
+            card["house_card"] = {k: hcard[k] for k in ("head", "lead", "body", "plus", "minus")}
+    return card
 
 
 def planets_in_signs(chart: Dict) -> Dict[str, Dict]:
@@ -127,16 +146,69 @@ def planets_in_signs(chart: Dict) -> Dict[str, Dict]:
     out = {}
     for planet, data in (chart.get("planets") or {}).items():
         sign = data.get("sign")
+        lon = data.get("longitude")
+        if not sign and lon is None:
+            continue
         if not sign:
             # Знак не пришёл полем — вычисляем из долготы
-            lon = data.get("longitude")
-            if lon is None:
-                continue
             sign = SIGNS[int(lon // 30) % 12]
         card = get_card(planet, sign)
-        if card:
-            out[card["key"]] = card
+        if not card:
+            continue
+        # Если в карте есть дом — добавляем вторую часть подсказки
+        house = data.get("house")
+        if house:
+            hcard = get_house_card(planet, house)
+            if hcard:
+                card["key"] = f"{planet}_{sign}_{house}"
+                card["house"] = hcard["house"]
+                card["house_meaning"] = hcard["house_meaning"]
+                card["house_card"] = {
+                    k: hcard[k] for k in ("head", "lead", "body", "plus", "minus")
+                }
+        out[card["key"]] = card
     return out
+
+
+# Планета → карточки по домам. Ключ: «Венера_7».
+BY_PLANET_HOUSE = {
+    "Солнце": SUN_HOUSES,
+    "Луна": MOON_HOUSES,
+    "Меркурий": MERCURY_HOUSES,
+    "Венера": VENUS_HOUSES,
+    "Марс": MARS_HOUSES,
+    "Юпитер": JUPITER_HOUSES,
+    "Сатурн": SATURN_HOUSES,
+    "Уран": URANUS_HOUSES,
+    "Нептун": NEPTUNE_HOUSES,
+    "Плутон": PLUTO_HOUSES,
+}
+
+
+def get_house_card(planet: str, house: int) -> Optional[Dict]:
+    """
+    Карточка планеты в доме.
+
+    Дом — от 1 до 12; иначе None, а не ближайший по смыслу.
+    """
+    cards = BY_PLANET_HOUSE.get(planet)
+    if not cards:
+        return None
+    try:
+        num = int(house)
+    except (TypeError, ValueError):
+        return None
+    card = cards.get(num)
+    if not card:
+        return None
+    return {
+        "key": f"{planet}_{num}",
+        "planet": planet,
+        "house": num,
+        "house_meaning": HOUSE_MEANING.get(num, ""),
+        "planet_meaning": PLANET_MEANING.get(planet, ""),
+        **card,
+    }
 
 
 # Углы: ASC и MC. Ключи — «ASC_Овен» и «MC_Овен».
@@ -209,7 +281,14 @@ def stats() -> Dict[str, int]:
         "planets": len(BY_PLANET),
         "total_cards": sum(len(v) for v in BY_PLANET.values()),
         "per_planet": {k: len(v) for k, v in BY_PLANET.items()},
+        "house_cards": sum(len(v) for v in BY_PLANET_HOUSE.values()),
         "angles": len(BY_ANGLE),
         "angle_cards": sum(len(v) for v in BY_ANGLE.values()),
         "aspects": len(ASPECTS),
+        "grand_total": (
+            sum(len(v) for v in BY_PLANET.values())
+            + sum(len(v) for v in BY_PLANET_HOUSE.values())
+            + sum(len(v) for v in BY_ANGLE.values())
+            + len(ASPECTS)
+        ),
     }

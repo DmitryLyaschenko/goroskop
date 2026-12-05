@@ -704,3 +704,249 @@ details summary { cursor: pointer; color: var(--accent); }
   .group-note { font-size: 0.78rem; }
   .result-card-actions { flex-direction: column; align-items: stretch; }
 }
+
+/* ── Числа ──────────────────────────────────────────────────────────── */
+.numbers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.number-block {
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: var(--radius-lg, 12px);
+  padding: 1rem 1.1rem;
+  background: var(--surface, rgba(255, 255, 255, 0.02));
+}
+
+.number-master {
+  border-color: var(--gold, #c8a86a);
+}
+
+.number-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.number-label {
+  font-size: 0.85rem;
+  color: var(--text-dim, #9a958c);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.number-value {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.9rem;
+  color: var(--gold, #c8a86a);
+  line-height: 1;
+}
+
+.number-title {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.05rem;
+  color: var(--cream, #f2ece0);
+  margin-bottom: 0.4rem;
+}
+
+.number-text {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-secondary, #b5b0a7);
+  margin: 0 0 0.6rem;
+}
+
+.how-note {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-muted, #7d7973);
+  margin: 0;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--line, rgba(255, 255, 255, 0.1));
+  font-style: italic;
+}
+
+/* Квадрат Пифагора */
+.square-section { margin-top: 2rem; }
+
+.section-title {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.25rem;
+  color: var(--cream, #f2ece0);
+  margin: 0 0 1rem;
+}
+
+.pyth-square {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  max-width: 420px;
+  margin-bottom: 1.5rem;
+}
+
+.pyth-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  border-radius: 10px;
+  background: var(--surface, rgba(255, 255, 255, 0.03));
+}
+
+.pyth-empty { opacity: 0.35; }
+
+.pyth-count {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.6rem;
+  color: var(--gold, #c8a86a);
+  line-height: 1;
+}
+
+.pyth-label {
+  font-size: 0.72rem;
+  color: var(--text-dim, #9a958c);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.workers { margin-bottom: 1rem; }
+
+.workers-title {
+  font-size: 0.85rem;
+  color: var(--text-dim, #9a958c);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.6rem;
+}
+
+.worker-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.06));
+}
+
+.worker-num {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.15rem;
+  color: var(--gold, #c8a86a);
+  min-width: 2.2rem;
+}
+
+.worker-how {
+  font-size: 0.85rem;
+  color: var(--text-muted, #7d7973);
+  line-height: 1.4;
+}
+
+/* ── Матрица судьбы ─────────────────────────────────────────────────── */
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.matrix-point {
+  display: flex;
+  gap: 1rem;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: var(--radius-lg, 12px);
+  padding: 1rem;
+  background: var(--surface, rgba(255, 255, 255, 0.02));
+}
+
+.matrix-arcana {
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--gold, #c8a86a);
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.3rem;
+  color: var(--gold, #c8a86a);
+}
+
+.matrix-body { min-width: 0; flex: 1; }
+
+.matrix-label {
+  font-size: 0.78rem;
+  color: var(--text-dim, #9a958c);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.matrix-name {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.1rem;
+  color: var(--cream, #f2ece0);
+  margin: 0.15rem 0 0.5rem;
+}
+
+.matrix-text {
+  font-size: 0.93rem;
+  line-height: 1.5;
+  color: var(--text-secondary, #b5b0a7);
+  margin: 0 0 0.6rem;
+}
+
+.matrix-triple {
+  border-top: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+  padding-top: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.triple-title {
+  font-size: 0.85rem;
+  color: var(--text-dim, #9a958c);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.6rem;
+}
+
+.triple-row {
+  display: flex;
+  gap: 1.5rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.1rem;
+  color: var(--gold, #c8a86a);
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.method-note {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--text-muted, #7d7973);
+  border-left: 2px solid var(--gold, #c8a86a);
+  padding-left: 0.9rem;
+}
+
+.hint-optional {
+  font-size: 0.78rem;
+  color: var(--text-muted, #7d7973);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.field-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted, #7d7973);
+  margin: 0.4rem 0 0;
+}
+
+@media print {
+  .numbers-grid, .matrix-grid { grid-template-columns: repeat(2, 1fr); }
+  .pyth-square { max-width: 320px; }
+}

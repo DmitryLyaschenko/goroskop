@@ -17,6 +17,8 @@ from app.core.calculations import (
     calculate_period_forecast,
     generate_chart_svg
 )
+from app.core.numbers import calculate_numbers, meaning_for
+from app.core.matrix import calculate_matrix, arcana_meaning
 from app.core.llm import (
     generate_horoscope_text,
     generate_personality_text,
@@ -119,6 +121,39 @@ class SkyTodayRequest(BaseModel):
     latitude: Optional[float] = Field(None, ge=-90, le=90)
     longitude: Optional[float] = Field(None, ge=-180, le=180)
 
+class NumbersRequest(BaseModel):
+    """Числа: нужна только дата рождения и, по желанию, имя."""
+    day: int = Field(..., ge=1, le=31)
+    month: int = Field(..., ge=1, le=12)
+    year: int = Field(..., ge=1900, le=2100)
+    name: Optional[str] = Field(None, max_length=100, description="Имя для расчёта числа имени")
+    user_key: str = Field("", max_length=100)
+
+    @model_validator(mode="after")
+    def _check_real_date(self):
+        try:
+            date(self.year, self.month, self.day)
+        except ValueError:
+            raise ValueError(f"несуществующая дата: {self.day:02d}.{self.month:02d}.{self.year}")
+        return self
+
+
+class MatrixRequest(BaseModel):
+    """Матрица судьбы: только дата рождения."""
+    day: int = Field(..., ge=1, le=31)
+    month: int = Field(..., ge=1, le=12)
+    year: int = Field(..., ge=1900, le=2100)
+    user_key: str = Field("", max_length=100)
+
+    @model_validator(mode="after")
+    def _check_real_date(self):
+        try:
+            date(self.year, self.month, self.day)
+        except ValueError:
+            raise ValueError(f"несуществующая дата: {self.day:02d}.{self.month:02d}.{self.year}")
+        return self
+
+
 # Helper to fill missing lat/lon from timezone? We'll keep simple: use defaults if not provided.
 def _get_coords(data: BirthData) -> tuple[float, float]:
     lat = data.latitude if data.latitude is not None else 55.7558  # Moscow default
@@ -158,6 +193,58 @@ async def natal(data: BirthData):
         "description": personality,
         "svg": svg
     }
+
+@router.post("/numbers")
+async def numbers(req: NumbersRequest):
+    """
+    Числа: жизненный путь, число дня рождения, личный год,
+    квадрат Пифагора и (если передано имя) число имени.
+
+    Все значения считаются кодом, не LLM. У каждого — поле `how`
+    с расшифровкой, как получено.
+    """
+    raw = calculate_numbers(
+        day=req.day, month=req.month, year=req.year, name=req.name
+    )
+
+    # Дополняем смысловыми расшифровками — справочник отдельно от расчёта
+    lp = raw["life_path"]
+    lp["meaning"] = meaning_for(lp["value"])
+
+    if "name_number" in raw and raw["name_number"]["value"] is not None:
+        raw["name_number"]["meaning"] = meaning_for(raw["name_number"]["value"])
+
+    raw["birthday_number"]["meaning"] = meaning_for(raw["birthday_number"]["value"])
+
+    save_history(
+        req.user_key, "numbers", "", "Числа",
+        f"Жизненный путь: {lp['value']} — {lp['meaning']['title']}", "",
+    )
+
+    return raw
+
+
+@router.post("/matrix")
+async def matrix(req: MatrixRequest):
+    """
+    Матрица судьбы: 22 аркана, четыре ключевые точки.
+
+    У каждой точки — поле `how` (как получено) и `meaning`
+    (расшифровка аркана). Методик много, расхождения видны сразу.
+    """
+    raw = calculate_matrix(day=req.day, month=req.month, year=req.year)
+
+    for key, point in raw["points"].items():
+        point["meaning"] = arcana_meaning(point["value"])
+
+    save_history(
+        req.user_key, "matrix", "", "Матрица судьбы",
+        f"Кто я: аркан {raw['points']['personal']['value']} — "
+        f"{raw['points']['personal']['meaning']['name']}", "",
+    )
+
+    return raw
+
 
 @router.post("/compatibility")
 async def compatibility(req: CompatibilityRequest):

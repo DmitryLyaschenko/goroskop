@@ -8,6 +8,9 @@ import { savePdf } from './lib/export';
 import PersonFields from './components/PersonFields';
 import ResultCard, { ChartImage, ResultText } from './components/ResultCard';
 import HomeTiles from './components/HomeTiles';
+import DateOnlyFields from './components/DateOnlyFields';
+import NumbersView from './components/NumbersView';
+import MatrixView from './components/MatrixView';
 
 function App() {
   const [selected, setSelected] = useState(null); // id варианта
@@ -85,6 +88,21 @@ function App() {
         response = await fetch(`${API}/natal`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(await personPayload(person)),
+        });
+      } else if (selected === 'numbers' || selected === 'matrix') {
+        // Числа и матрица считаются по дате рождения — время и место не нужны
+        const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(person.date || '');
+        if (!m) throw new Error('Укажите дату рождения в формате ДД.ММ.ГГГГ.');
+        const body = {
+          day: parseInt(m[1]), month: parseInt(m[2]), year: parseInt(m[3]),
+          user_key: getUserKey(),
+        };
+        if (selected === 'numbers' && person.fio && person.fio.trim()) {
+          body.name = person.fio.trim();
+        }
+        response = await fetch(`${API}/${selected}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
         });
       } else {
         // период: day / week / month
@@ -201,6 +219,14 @@ function App() {
               <PersonFields person={person} onChange={setPerson} />
             )}
 
+            {option && (option.needs === 'numbers' || option.needs === 'matrix') && (
+              <DateOnlyFields
+                person={person}
+                onChange={setPerson}
+                withName={option.needs === 'numbers'}
+              />
+            )}
+
             {option && option.needs === 'two' && (
               <>
                 <PersonFields person={person} onChange={setPerson} label="Ваши данные" />
@@ -217,7 +243,29 @@ function App() {
         {error && <div className="error">{error}</div>}
         {loading && <div className="spinner-note">Обращаюсь к звёздам – это может занять некоторое время…</div>}
 
-        {result && result.description && (
+        {result && selected === 'numbers' && (
+          <ResultCard
+            className="print-section"
+            title="Числа"
+            subtitle={result.birth_date}
+            footer="Числа считаются строго по методике, без ИИ — результат не меняется от запроса к запросу"
+          >
+            <NumbersView data={result} />
+          </ResultCard>
+        )}
+
+        {result && selected === 'matrix' && (
+          <ResultCard
+            className="print-section"
+            title="Матрица судьбы"
+            subtitle={result.birth_date}
+            footer="Методик матрицы несколько; здесь показан расчёт по трём исходным арканам"
+          >
+            <MatrixView data={result} />
+          </ResultCard>
+        )}
+
+        {result && result.description && selected !== 'numbers' && selected !== 'matrix' && (
           <ResultCard
             className="print-section"
             title={option ? option.title : 'Гороскоп'}

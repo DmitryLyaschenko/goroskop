@@ -32,6 +32,8 @@ const OPTIONS = [
   { id: 'sky',      title: 'Небо сегодня',        desc: 'Общий астрологический фон дня', needs: 'sky', group: 'extra' },
   { id: 'compat',   title: 'Совместимость',       desc: 'Разбор отношений двух людей',  needs: 'two', group: 'extra' },
   { id: 'natal',    title: 'Личная натальная карта', desc: 'Полный разбор личности',    needs: 'full', group: 'extra' },
+  { id: 'numbers',  title: 'Числа',              desc: 'Нумерология и квадрат Пифагора', needs: 'numbers', group: 'person' },
+  { id: 'matrix',   title: 'Матрица судьбы',     desc: '22 аркана и четыре сферы',      needs: 'matrix',  group: 'person' },
 ];
 
 const KINDS = [

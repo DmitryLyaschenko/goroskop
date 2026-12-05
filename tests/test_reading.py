@@ -251,3 +251,25 @@ def test_now_deterministic():
 
     sky = calculate_sky_today(lat=55.75, lon=37.61)
     assert build_now(sky)["text"] == build_now(sky)["text"]
+
+
+# ---- Разбор по транзитам (без ИИ) ----
+
+def test_transit_reading(chart):
+    from app.core.calculations import calculate_transits
+    from app.core.reading import build_transit_reading, TRANSIT_ASPECT, TRANSIT_PLANET
+
+    assert len(TRANSIT_ASPECT) == 5
+    assert len(TRANSIT_PLANET) == 10
+
+    trans = calculate_transits(natal_data=chart, target_year=2026,
+                               target_month=12, target_day=5,
+                               target_hour=12, target_minute=0)
+    data = build_transit_reading(trans, chart)
+    assert data["sun_sign"] in SIGNS
+    assert data["chars"] > 200
+    assert data["text"]
+    for it in data["items"]:
+        assert it["transit_planet"] in TRANSIT_PLANET
+        assert it["natal_planet"]
+        assert it["text"]

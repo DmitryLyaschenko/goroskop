@@ -20,7 +20,7 @@ from app.core.calculations import (
 from app.core.numbers import calculate_numbers, meaning_for
 from app.core.matrix import calculate_matrix, arcana_meaning
 from app.core.biorhythm import calculate_biorhythm
-from app.core.reading import build_reading, build_now
+from app.core.reading import build_reading, build_now, build_transit_reading
 from app.core.cards import (
     get_card_by_key,
     get_angle_card,
@@ -499,6 +499,45 @@ async def compatibility(req: CompatibilityRequest):
         "compatibility_data": comp,
         "description": compatibility_text
     }
+
+
+class TransitReadingRequest(BaseModel):
+    """Разбор по транзитам без ИИ: натальная карта + дата."""
+    birth_data: BirthData
+    target_year: Optional[int] = Field(None, ge=1800, le=2200)
+    target_month: Optional[int] = Field(None, ge=1, le=12)
+    target_day: Optional[int] = Field(None, ge=1, le=31)
+
+
+@router.post("/transit/reading")
+async def transit_reading(req: TransitReadingRequest):
+    """
+    Что происходит у вас сегодня — по готовым текстам, без нейросети.
+
+    Читает аспекты транзитных планет к натальным и называет темы дня.
+    Отличие от /transit: там текст пишет модель, здесь он собирается
+    из словарей и одинаков на один и тот же день.
+    """
+    from datetime import datetime as _dt
+    lat, lon = _get_coords(req.birth_data)
+    natal = calculate_natal_chart(
+        year=req.birth_data.year, month=req.birth_data.month, day=req.birth_data.day,
+        hour=req.birth_data.hour, minute=req.birth_data.minute,
+        tz_name=req.birth_data.timezone, lat=lat, lon=lon,
+    )
+    now = _dt.now(ZoneInfo(req.birth_data.timezone))
+    trans = calculate_transits(
+        natal_data=natal,
+        target_year=req.target_year or now.year,
+        target_month=req.target_month or now.month,
+        target_day=req.target_day or now.day,
+        target_hour=now.hour, target_minute=now.minute,
+    )
+    result = build_transit_reading(trans, natal)
+    if result.get("text"):
+        save_history(req.birth_data.user_key, "transit", "", result["head"], result["text"])
+    return result
+
 
 @router.post("/transit")
 async def transit(req: TransitRequest):

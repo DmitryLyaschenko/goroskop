@@ -318,6 +318,17 @@ function App() {
                 <button type="button" className="link-btn" onClick={() => window.print()}>
                   Печать
                 </button>
+                <button type="button" className="link-btn"
+                  onClick={async () => {
+                    const r = await fetch(`${API}/reading/plain`, {
+                      method: 'POST', headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(await personPayload(person)),
+                    });
+                    const d = await r.json();
+                    await navigator.clipboard.writeText(d.text || '');
+                  }}>
+                  Скопировать текст
+                </button>
               </>
             }
             footer="Разбор собран из готовых текстов без нейросети — результат не меняется от запроса к запросу"

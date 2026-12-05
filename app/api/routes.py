@@ -329,6 +329,33 @@ async def reading(data: BirthData):
     return result
 
 
+@router.post("/reading/plain")
+async def reading_plain(data: BirthData):
+    """
+    Тот же разбор, но только текстом — без markdown-пометок.
+
+    Нужен для копирования в буфер и для вставки в письмо: заголовки
+    сфере идут отдельной строкой, звёздочек в тексте нет.
+    """
+    lat, lon = _get_coords(data)
+    chart = calculate_natal_chart(
+        year=data.year,
+        month=data.month,
+        day=data.day,
+        hour=data.hour,
+        minute=data.minute,
+        tz_name=data.timezone,
+        lat=lat,
+        lon=lon
+    )
+    result = build_reading(chart)
+    return {
+        "text": result["text"].replace("**", ""),
+        "chars": result["chars"],
+        "sections_count": result["sections_count"],
+    }
+
+
 @router.get("/reading/sections")
 async def reading_sections():
     """Список сфер разбора в порядке вывода — для интерфейса."""

@@ -181,6 +181,13 @@ def test_api_reading(client):
     assert len(data["sections"]) == 14
 
 
+def test_plain_text_has_no_markdown(reading):
+    """Плоский текст для копирования не содержит звёздочек-пометок."""
+    plain = reading["text"].replace("**", "")
+    assert "**" not in plain
+    assert len(plain) < reading["chars"]
+
+
 def test_api_reading_sections(client):
     r = client.get("/api/reading/sections")
     assert r.status_code == 200

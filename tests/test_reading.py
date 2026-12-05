@@ -273,3 +273,24 @@ def test_transit_reading(chart):
         assert it["transit_planet"] in TRANSIT_PLANET
         assert it["natal_planet"]
         assert it["text"]
+
+
+# ---- Разбор периода (без ИИ) ----
+
+def test_period_reading(chart):
+    from app.core.calculations import calculate_period_forecast
+    from app.core.reading import build_period_reading, ASPECT_WEIGHT
+
+    assert len(ASPECT_WEIGHT) == 5
+    period = calculate_period_forecast(
+        natal_data=chart, start_year=2026, start_month=12,
+        start_day=5, days=30,
+    )
+    data = build_period_reading(period, chart, "Месяц")
+    assert data["label"] == "Месяц"
+    assert data["chars"] > 300
+    assert "Месяц" in data["text"]
+    # Сильные аспекты идут раньше слабых
+    weights = [it["weight"] for it in data["items"]]
+    assert weights == sorted(weights, reverse=True)
+    assert data["items_count"] >= len(data["items"])

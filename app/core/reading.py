@@ -478,3 +478,99 @@ def build_transit_reading(trans: dict, natal: dict) -> dict:
         "text": text,
         "chars": len(text),
     }
+
+
+# ---------------------------------------------------------------------------
+# Разбор периода: неделя или месяц по транзитам, без ИИ.
+# Тот же принцип: аспекты → темы → вывод. Никакой генерации.
+# ---------------------------------------------------------------------------
+
+ASPECT_WEIGHT = {
+    "соединение": 5,
+    "оппозиция": 4,
+    "квадрат": 4,
+    "трин": 3,
+    "секстиль": 2,
+}
+
+
+def build_period_reading(period: dict, natal: dict, label: str) -> dict:
+    """
+    Собирает разбор периода (неделя/месяц) из аспектов транзитов.
+
+    Отбирает аспекты, которые держатся в течение периода, сортирует
+    по силе и весу планеты, и переводит в текст. Одинаковый период
+    даёт одинаковый текст.
+    """
+    aspects = period.get("aspects") or []
+    natal_planets = natal.get("planets") or {}
+
+    scored = []
+    for a in aspects:
+        tp = a.get("transit_planet", "")
+        np_ = a.get("natal_planet", "")
+        name = a.get("aspect_name", "")
+        anchor = TRANSIT_PLANET.get(tp)
+        note = TRANSIT_ASPECT.get(name)
+        if not anchor or not note:
+            continue
+        weight = ASPECT_WEIGHT.get(name, 1)
+        scored.append({
+            "transit_planet": tp,
+            "natal_planet": np_,
+            "aspect": name,
+            "orb": round(a.get("orb", 0), 1),
+            "weight": weight,
+            "text": f"{anchor} {note}",
+        })
+
+    scored.sort(key=lambda x: (-x["weight"], x["orb"]))
+
+    # Общие темы периода: собираем по натальным точкам, которых касаются транзиты.
+    touched = []
+    for it in scored:
+        np_ = it["natal_planet"]
+        if np_ in touched:
+            continue
+        touched.append(np_)
+
+    theme_lines = []
+    for np_ in touched[:5]:
+        node = natal_planets.get(np_) or {}
+        sign = sign_from_longitude_str(node.get("longitude_str", ""))
+        theme_lines.append(
+            f"{np_}" + (f" в {sign}" if sign else "")
+        )
+
+    head = f"{label}: {period.get('start', '')} — {period.get('end', '')}"
+    parts = [head]
+    if theme_lines:
+        parts.append(
+            "Задеты ваши точки: " + ", ".join(theme_lines) + ". "
+            "Это и есть темы, вокруг которых будет крутиться период."
+        )
+    else:
+        parts.append(
+            "Значимых транзитов к вашей карте в этот период нет: "
+            "время ровное, без давления извне."
+        )
+    if scored:
+        parts.append(f"Всего значимых аспектов: {len(scored)}.")
+    for it in scored[:10]:
+        parts.append(
+            f"{it['transit_planet']} {it['aspect']} {it['natal_planet']}. {it['text']}"
+        )
+    if len(scored) > 10:
+        parts.append(f"Остальные {len(scored) - 10} аспектов слабее — фон, а не событие.")
+
+    text = "\n\n".join(parts)
+    return {
+        "period": period.get("start", ""),
+        "end": period.get("end", ""),
+        "label": label,
+        "items": scored[:10],
+        "items_count": len(scored),
+        "touched": touched,
+        "text": text,
+        "chars": len(text),
+    }

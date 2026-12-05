@@ -20,7 +20,12 @@ from app.core.calculations import (
 from app.core.numbers import calculate_numbers, meaning_for
 from app.core.matrix import calculate_matrix, arcana_meaning
 from app.core.biorhythm import calculate_biorhythm
-from app.core.reading import build_reading, build_now, build_transit_reading
+from app.core.reading import (
+    build_reading,
+    build_now,
+    build_transit_reading,
+    build_period_reading,
+)
 from app.core.cards import (
     get_card_by_key,
     get_angle_card,
@@ -663,6 +668,39 @@ class ForecastRequest(BaseModel):
     period: str = Field("today", pattern="^(today|tomorrow|week|month)$", description="Период: today/tomorrow/week/month")
     kind: str = Field("общий", description="Тип: общий/любовный/деловой/здоровье")
     user_key: str = Field("", max_length=100)
+
+
+
+@router.post("/period/reading")
+async def period_reading(req: ForecastRequest):
+    """
+    Разбор недели или месяца готовыми текстами, без нейросети.
+
+    Период описывается по транзитам: какие ваши точки задеты
+    и какими планетами. Одинаковый период — одинаковый текст.
+    """
+    from datetime import datetime as _dt, timedelta as _td
+    lat, lon = _get_coords(req.birth_data)
+    natal = calculate_natal_chart(
+        year=req.birth_data.year, month=req.birth_data.month, day=req.birth_data.day,
+        hour=req.birth_data.hour, minute=req.birth_data.minute,
+        tz_name=req.birth_data.timezone, lat=lat, lon=lon,
+    )
+    now = _dt.now(ZoneInfo(req.birth_data.timezone))
+    offset = 1 if req.period == "tomorrow" else 0
+    start = now + _td(days=offset)
+    days = {"today": 1, "tomorrow": 1, "week": 7, "month": 30}[req.period]
+    period = calculate_period_forecast(
+        natal_data=natal,
+        start_year=start.year, start_month=start.month, start_day=start.day,
+        days=days,
+    )
+    label = {"today": "Сегодня", "tomorrow": "Завтра",
+             "week": "Неделя", "month": "Месяц"}[req.period]
+    result = build_period_reading(period, natal, label)
+    if result.get("text"):
+        save_history(req.user_key, "period", req.period, result["label"], result["text"])
+    return result
 
 
 @router.post("/forecast")

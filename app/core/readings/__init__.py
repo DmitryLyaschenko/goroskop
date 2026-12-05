@@ -10,8 +10,11 @@
 и для этого нужно связывать точки между собой, а не перечислять их.
 """
 
+from app.core.readings.action import ACTION, action_link
 from app.core.readings.character import CHARACTER, character_link
+from app.core.readings.feelings import FEELINGS, feelings_link
 from app.core.readings.love import LOVE, love_link
+from app.core.readings.mind import MIND, mind_link
 
 # Реестр сфер: имя → тексты, связка, главная точка, за что отвечает.
 # Порядок важен: в нём сферы идут в разборе друг за другом.
@@ -22,12 +25,34 @@ SPHERES = {
         "texts": CHARACTER,
         "link": character_link,
     },
+    "feelings": {
+        "title": "Чувства и внутренняя опора",
+        "main": "Луна",
+        "texts": FEELINGS,
+        "link": feelings_link,
+    },
+    "mind": {
+        "title": "Ум и речь",
+        "main": "Меркурий",
+        "texts": MIND,
+        "link": mind_link,
+    },
     "love": {
         "title": "Любовь и ценности",
         "main": "Венера",
         "texts": LOVE,
         "link": love_link,
     },
+    "action": {
+        "title": "Действие и воля",
+        "main": "Марс",
+        "texts": ACTION,
+        "link": action_link,
+    },
 }
 
-__all__ = ["SPHERES", "CHARACTER", "LOVE", "character_link", "love_link"]
+__all__ = [
+    "SPHERES",
+    "CHARACTER", "FEELINGS", "MIND", "LOVE", "ACTION",
+    "character_link", "feelings_link", "mind_link", "love_link", "action_link",
+]

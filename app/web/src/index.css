@@ -980,6 +980,21 @@ details summary { cursor: pointer; color: var(--accent); }
   outline: none;
 }
 
+/*
+ * Метки аспектов: у них своя заливка цветом аспекта, поэтому при
+ * наведении её не перекрашиваем, а усиливаем непрозрачность и контур.
+ */
+.chart-inline .hit-aspect {
+  transition: fill-opacity 140ms ease, stroke-width 140ms ease;
+}
+
+.chart-inline .hit-aspect:hover,
+.chart-inline .hit-aspect:focus {
+  fill-opacity: 0.95;
+  stroke-width: 2;
+  outline: none;
+}
+
 .chart-hint {
   margin: 0.5rem 0 0;
   font-size: 0.82rem;

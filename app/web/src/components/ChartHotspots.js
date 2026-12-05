@@ -47,10 +47,11 @@ export default function ChartHotspots({ svg, cards = {}, title }) {
     // Локальные карточки из ответа /natal уже содержат и знак, и дом
     const local = cards[key] || cards[key.replace(/_\d+$/, '')];
     if (local) {
-      setActive({ key, data: local, loading: false });
+      setActive({ key, data: local, loading: false, isAspect: key.includes('|') });
       return;
     }
-    setActive({ key, data: null, loading: true });
+    const isAspect = key.includes('|') || key.includes('-');
+    setActive({ key, data: null, loading: true, isAspect });
     try {
       const data = await fetchCard(key);
       setActive({ key, data, loading: false });
@@ -196,9 +197,11 @@ export default function ChartHotspots({ svg, cards = {}, title }) {
         >
           <div className="card-panel-head">
             <span className="card-panel-title">
-              {card
-                ? `${card.planet || card.angle || ''}${card.sign ? ' в ' + card.sign : ''}`
-                : 'Подсказка'}
+              {card && card.planets
+                ? `${card.planets[0]} — ${card.planets[1]}`
+                : card
+                  ? `${card.planet || card.angle || ''}${card.sign ? ' в ' + card.sign : ''}`
+                  : 'Подсказка'}
             </span>
             <button type="button" className="card-panel-close"
               onClick={() => setActive(null)} aria-label="Закрыть">×</button>
@@ -225,6 +228,11 @@ export default function ChartHotspots({ svg, cards = {}, title }) {
               )}
               {card.angle_meaning && (
                 <p className="card-panel-meta">Угол: {card.angle_meaning}</p>
+              )}
+              {card.aspect && (
+                <p className="card-panel-meta">
+                  Аспект: {card.aspect}{card.nature ? ` — ${card.nature}` : ''}
+                </p>
               )}
 
               {card.house_card && (

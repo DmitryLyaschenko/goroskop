@@ -268,14 +268,18 @@ async def card(key: str = "", planet: str = "", sign: str = "", aspect: str = ""
       «Венера_Телец»      — планета в знаке (третий сегмент-дом пока отбрасывается)
       «ASC_Овен» / «MC_Овен» — угол в знаке
       «Солнце-Луна»      — аспект между планетами (порядок любой)
+      «Солнце-Луна|трин» — то же плюс тип угла, добавляет пояснение nature
 
     Либо те же данные через параметры planet+sign или a+b в aspect.
     Если текста нет — 404 с пояснением, а не пустая заглушка.
     """
     if key:
         if "-" in key:
-            a, _, b = key.partition("-")
-            card_data = get_aspect_card(a.strip(), b.strip())
+            # Ключ аспекта с карты: «Солнце-Луна|трин» — тип угла идёт после «|».
+            # Порядок планет при этом любой.
+            pair, _, aspect_kind = key.partition("|")
+            a, _, b = pair.partition("-")
+            card_data = get_aspect_card(a.strip(), b.strip(), aspect_kind.strip() or None)
         elif "_" in key:
             head, _, rest = key.partition("_")
             if head in ("ASC", "MC"):

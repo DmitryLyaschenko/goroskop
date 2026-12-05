@@ -539,6 +539,13 @@ def generate_chart_svg(chart_data: Dict, size: int = 560) -> str:
     # --- Линии аспектов (внутри) ---
     planets = chart_data.get("planets", {})
     pos = {n: d["longitude"] for n, d in planets.items()}
+    # Кружки-метки ставим только там, где есть готовый текст подсказки.
+    # Пара планет приводится к каноническому виду, как в cards.resolve_pair.
+    from app.core.cards import resolve_pair as _resolve_pair
+
+    # Занятые точки — чтобы метки не наезжали друг на друга при пересечении линий
+    marks_placed = []
+
     for asp in chart_data.get("aspects", []):
         p1, p2 = asp.get("planet1"), asp.get("planet2")
         if p1 in pos and p2 in pos:
@@ -547,6 +554,36 @@ def generate_chart_svg(chart_data: Dict, size: int = 560) -> str:
             col = ASPECT_COLORS.get(asp.get("aspect_name"), "#3a4a44")
             parts.append(f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}" '
                          f'stroke="{col}" stroke-width="0.8" opacity="0.65"/>')
+
+            pair_key = _resolve_pair(p1, p2)
+            if not pair_key:
+                # Для этой пары текста нет — линия без метки, чтобы
+                # нажатие не открывало пустую подсказку.
+                continue
+
+            # Середина линии; при пересечении сдвигаем вдоль линии
+            mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+            dx, dy = x1 - x0, y1 - y0
+            length = math.hypot(dx, dy) or 1
+            ux, uy = dx / length, dy / length
+            shift = 0.0
+            for _ in range(6):
+                tx, ty = mx + ux * shift, my + uy * shift
+                if all(math.hypot(tx - px, ty - py) >= 13 for px, py in marks_placed):
+                    mx, my = tx, ty
+                    break
+                shift += 15 if shift >= 0 else -shift + 15
+            marks_placed.append((mx, my))
+
+            key = f"{pair_key}|{asp.get('aspect_name', '')}"
+            parts.append(
+                f'<circle class="hit hit-aspect" data-key="{key}" '
+                f'data-aspect="{asp.get("aspect_name", "")}" '
+                f'cx="{mx:.1f}" cy="{my:.1f}" r="7" fill="{col}" '
+                f'fill-opacity="0.55" stroke="{col}" stroke-width="1" '
+                f'style="cursor:pointer">'
+                f'<title>{p1} {asp.get("aspect_name", "")} {p2}</title></circle>'
+            )
 
     # --- Планеты: точки + подписи (с разведением по радиусу) ---
     placed = []  # (lon, r)

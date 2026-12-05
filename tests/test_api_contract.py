@@ -365,11 +365,11 @@ def test_svg_has_hit_zones(client):
     import re
     svg = client.post("/api/natal", json=BIRTH).json()["svg"]
     keys = re.findall(r'data-key="([^"]+)"', svg)
-    # 10 планет + ASC + MC (без Сев.узла — у него нет карточки)
-    assert len(keys) >= 11, keys
-    assert any(k.startswith("ASC_") for k in keys)
-    assert any(k.startswith("MC_") for k in keys)
-    assert all("_" in k for k in keys)
+    # Точки карты: планеты, ASC, MC — у них в ключе «_».
+    point_keys = [k for k in keys if "_" in k]
+    assert len(point_keys) >= 11, keys
+    assert any(k.startswith("ASC_") for k in point_keys)
+    assert any(k.startswith("MC_") for k in point_keys)
 
 
 def test_svg_hit_keys_resolve_to_cards(client):
@@ -377,7 +377,10 @@ def test_svg_hit_keys_resolve_to_cards(client):
     import re
     from urllib.parse import quote
     svg = client.post("/api/natal", json=BIRTH).json()["svg"]
-    keys = [k for k in re.findall(r'data-key="([^"]+)"', svg) if "узел" not in k]
+    keys = [
+        k for k in re.findall(r'data-key="([^"]+)"', svg)
+        if "узел" not in k and "|" not in k
+    ]
     for key in keys:
         r = client.get(f"/api/card?key={quote(key)}")
         assert r.status_code == 200, f"{key}: {r.status_code}"
@@ -393,3 +396,38 @@ def test_no_use_statement_breaks_css_selectors(client):
     assert "xlink" not in svg
     # id внутри SVG допустимы, но не для позиционирования зон
     assert 'class="hit"' in svg
+
+
+def test_svg_has_aspect_markers(client):
+    """
+    Метки аспектов — кружки только для пар, у которых есть текст.
+    Линий в карте больше, чем меток: это ожидаемо и правильно.
+    """
+    import re
+    body = client.post("/api/natal", json=BIRTH).json()
+    svg = body["svg"]
+    marks = re.findall(r'class="hit hit-aspect" data-key="([^"]+)"', svg)
+    assert marks, "меток аспектов нет"
+    for key in marks:
+        pair, _, kind = key.partition("|")
+        assert "-" in pair, key
+        assert kind, f"{key}: нет типа угла"
+
+    # каждая метка открывается через /api/card вместе с пояснением типа
+    from urllib.parse import quote
+    r = client.get(f"/api/card?key={quote(marks[0])}")
+    assert r.status_code == 200
+    assert r.json()["aspect"]
+
+
+def test_aspect_marker_count_matches_known_pairs(client):
+    """Число меток равно числу аспектов, для которых есть текст."""
+    import re
+    from app.core.cards import resolve_pair
+    body = client.post("/api/natal", json=BIRTH).json()
+    expected = sum(
+        1 for a in body["chart_data"]["aspects"]
+        if resolve_pair(a["planet1"], a["planet2"])
+    )
+    marks = re.findall(r'class="hit hit-aspect" data-key="[^"]+"', body["svg"])
+    assert len(marks) == expected

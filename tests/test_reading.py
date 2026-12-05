@@ -216,3 +216,38 @@ def test_api_reading_bad_date():
 
     with pytest.raises(ValidationError):
         BirthData(year=1990, month=2, day=31, timezone="Europe/Moscow")
+
+
+# ---- Сфера «Сейчас» (по дате, без ИИ) ----
+
+def test_now_texts_complete():
+    from app.core.readings.now import NOW, NOW_LINKS, now_link
+    assert len(NOW) == 12
+    for sign, card in NOW.items():
+        for field in ("head", "lead", "body", "strength", "risk", "advice"):
+            assert card.get(field), f"{sign}: пустое {field}"
+        assert len(card["body"]) >= 700, f"{sign}: {len(card['body'])}"
+    assert len(NOW_LINKS) == 16
+    missing = [(a, b) for a in SIGNS for b in SIGNS if not now_link(a, b)]
+    assert not missing, missing
+
+
+def test_now_build():
+    from app.core.calculations import calculate_sky_today
+    from app.core.reading import build_now
+
+    sky = calculate_sky_today(lat=55.75, lon=37.61)
+    data = build_now(sky)
+    assert data["sun_sign"] in SIGNS
+    assert data["moon_sign"] in SIGNS
+    assert data["chars"] >= 800, data["chars"]
+    assert data["advice"] in data["text"]
+    assert len(data["planets"]) >= 10
+
+
+def test_now_deterministic():
+    from app.core.calculations import calculate_sky_today
+    from app.core.reading import build_now
+
+    sky = calculate_sky_today(lat=55.75, lon=37.61)
+    assert build_now(sky)["text"] == build_now(sky)["text"]

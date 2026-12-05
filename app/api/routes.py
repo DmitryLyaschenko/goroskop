@@ -20,7 +20,7 @@ from app.core.calculations import (
 from app.core.numbers import calculate_numbers, meaning_for
 from app.core.matrix import calculate_matrix, arcana_meaning
 from app.core.biorhythm import calculate_biorhythm
-from app.core.reading import build_reading
+from app.core.reading import build_reading, build_now
 from app.core.cards import (
     get_card_by_key,
     get_angle_card,
@@ -548,6 +548,25 @@ class SkyTodayRequest(BaseModel):
     user_key: str = Field("", max_length=100)
     # Опционально: данные рождения для персонализации «как это влияет на Вас»
     birth_data: Optional[BirthData] = None
+
+
+
+@router.post("/now")
+async def now(req: SkyTodayRequest):
+    """
+    Текущий фон дня без нейросети: знак Солнца, знак Луны, фаза,
+    положения планет и описание того, какой день по устройству.
+
+    Отличие от /sky_today: там текст пишет модель, здесь он собран
+    из готовых словарей — одинаковый день даёт одинаковый результат.
+    """
+    lat = req.latitude if req.latitude is not None else 55.7558
+    lon = req.longitude if req.longitude is not None else 37.6176
+    sky = calculate_sky_today(lat=lat, lon=lon)
+    result = build_now(sky)
+    if result.get("text"):
+        save_history(req.user_key, "now", "", "Сегодня", result["text"])
+    return result
 
 
 @router.post("/sky_today")

@@ -87,6 +87,12 @@ function App() {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ person1: p1, person2: p2 }),
         });
+      } else if (selected === 'now') {
+        const body = { latitude: 55.7558, longitude: 37.6176, user_key: getUserKey() };
+        response = await fetch(`${API}/now`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
       } else if (selected === 'reading') {
         response = await fetch(`${API}/reading`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -301,6 +307,42 @@ function App() {
             footer="Биоритмы считаются строго по формуле, без ИИ — результат не меняется от запроса к запросу"
           >
             <BiorhythmView data={result} />
+          </ResultCard>
+        )}
+
+        {result && selected === 'now' && result.text && (
+          <ResultCard
+            className="print-section"
+            title="Сегодня"
+            subtitle={[result.sun_sign && `Солнце ${result.sun_sign}`, result.moon_sign && `Луна ${result.moon_sign}`,
+              result.moon_phase && result.moon_phase.name].filter(Boolean).join(' · ')}
+            actions={
+              <button type="button" className="link-btn" onClick={() => window.print()}>
+                Печать
+              </button>
+            }
+            footer="Текст собран из готовых описаний без нейросети — результат не меняется в течение дня"
+          >
+            <p className="reading-head"><b>{result.head}.</b> {result.lead}.</p>
+            <div className="result-text">
+              {String(result.body).split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
+            </div>
+            {result.link_text && (
+              <p className="reading-link"><b>Солнце и Луна.</b> {result.link_text}</p>
+            )}
+            <dl className="reading-facts">
+              <div><dt>Сильная сторона дня</dt><dd>{result.strength}</dd></div>
+              <div><dt>Что мешает</dt><dd>{result.risk}</dd></div>
+              <div><dt>Совет</dt><dd>{result.advice}</dd></div>
+            </dl>
+            <details className="reading-planets">
+              <summary>Положения планет</summary>
+              <ul>
+                {(result.planets || []).map((p) => (
+                  <li key={p.name}>{p.name}: {p.position}{p.retrograde ? ' (ретро)' : ''}</li>
+                ))}
+              </ul>
+            </details>
           </ResultCard>
         )}
 

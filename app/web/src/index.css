@@ -1409,3 +1409,10 @@ details summary { cursor: pointer; color: var(--accent); }
 @media (max-width: 620px) {
   .reading-facts div { grid-template-columns: 1fr; gap: 0.1rem; }
 }
+
+/* ---- «Сегодня без ИИ»: положения планет ---- */
+.reading-planets { margin-top: 1rem; font-size: 0.9rem; }
+.reading-planets summary { cursor: pointer; color: var(--text-secondary, #9fb3aa); }
+.reading-planets ul { margin: 0.5rem 0 0; padding-left: 1.1rem; columns: 2; column-gap: 1.5rem; }
+.reading-planets li { margin-bottom: 0.25rem; }
+@media (max-width: 620px) { .reading-planets ul { columns: 1; } }

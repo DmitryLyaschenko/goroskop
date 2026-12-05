@@ -30,6 +30,7 @@ const OPTIONS = [
   { id: 'week',     title: 'Гороскоп на неделю',  desc: 'Темы и события недели',        needs: 'period', hasKind: true, group: 'period' },
   { id: 'month',    title: 'Гороскоп на месяц',   desc: 'Ключевые влияния месяца',      needs: 'period', hasKind: true, group: 'period' },
   { id: 'sky',      title: 'Небо сегодня',        desc: 'Общий астрологический фон дня', needs: 'sky', group: 'extra' },
+  { id: 'now',      title: 'Сегодня без ИИ',      desc: 'Фон дня по готовым текстам',   needs: 'now', group: 'extra' },
   { id: 'compat',   title: 'Совместимость',       desc: 'Разбор отношений двух людей',  needs: 'two', group: 'extra' },
   { id: 'natal',    title: 'Личная натальная карта', desc: 'Полный разбор личности',    needs: 'full', group: 'extra' },
   { id: 'reading',  title: 'Полный разбор карты',  desc: 'Четырнадцать сфер без ИИ',   needs: 'full', group: 'extra' },

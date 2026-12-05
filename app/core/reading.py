@@ -286,3 +286,69 @@ def build_reading(chart: dict) -> dict:
         "text": text,
         "chars": len(text),
     }
+
+
+# ---------------------------------------------------------------------------
+# Сфера «Сейчас» — единственная, которая зависит не от карты, а от даты.
+# ---------------------------------------------------------------------------
+
+def build_now(sky: dict) -> dict:
+    """
+    Собирает описание текущего фона из готовых текстов.
+
+    sky — результат calculate_sky_today(): положения планет на сейчас
+    и фаза Луны. Тексты — по знаку Солнца и связке Солнце/Луна.
+    Ничего не генерируется: одинаковый день даёт одинаковый текст.
+    """
+    from app.core.readings.now import NOW, now_link
+
+    planets = sky.get("planets") or {}
+    sun_sign = sign_from_longitude_str(
+        (planets.get("Солнце") or {}).get("longitude_str", "")
+    )
+    moon_sign = sign_from_longitude_str(
+        (planets.get("Луна") or {}).get("longitude_str", "")
+    )
+
+    card = NOW.get(sun_sign or "")
+    if not card:
+        return {"error": "Не удалось определить знак Солнца", "planets": planets}
+
+    link_text = now_link(sun_sign, moon_sign) if moon_sign else None
+    phase = sky.get("moon_phase") or {}
+
+    positions = []
+    for name, data in planets.items():
+        positions.append({
+            "name": name,
+            "position": data.get("longitude_str", ""),
+            "retrograde": bool(data.get("retrograde")),
+        })
+
+    parts = [
+        f"{card['head']}. {card['lead']}.",
+        card["body"],
+    ]
+    if link_text:
+        parts.append(f"Солнце и Луна: {link_text}")
+    parts.append(f"Сильная сторона дня: {card['strength']}.")
+    parts.append(f"Что мешает: {card['risk']}.")
+    parts.append(f"Совет: {card['advice']}.")
+    text = "\n\n".join(parts)
+
+    return {
+        "date": sky.get("datetime_local") or sky.get("date", ""),
+        "sun_sign": sun_sign,
+        "moon_sign": moon_sign,
+        "head": card["head"],
+        "lead": card["lead"],
+        "body": card["body"],
+        "link_text": link_text,
+        "strength": card["strength"],
+        "risk": card["risk"],
+        "advice": card["advice"],
+        "moon_phase": phase,
+        "planets": positions,
+        "text": text,
+        "chars": len(text),
+    }

@@ -25,6 +25,7 @@ function App() {
   const [error, setError] = useState('');
   const [history, setHistory] = useState([]);
   const [showHistory, setShowHistory] = useState(false);
+  const [periodReading, setPeriodReading] = useState('week');
 
   const option = OPTIONS.find((o) => o.id === selected);
 
@@ -86,6 +87,16 @@ function App() {
         response = await fetch(`${API}/compatibility`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ person1: p1, person2: p2 }),
+        });
+      } else if (selected === 'transit_reading') {
+        response = await fetch(`${API}/transit/reading`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ birth_data: await personPayload(person) }),
+        });
+      } else if (selected === 'period_reading') {
+        response = await fetch(`${API}/period/reading`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ birth_data: await personPayload(person), period: periodReading, user_key: getUserKey() }),
         });
       } else if (selected === 'now') {
         const body = { latitude: 55.7558, longitude: 37.6176, user_key: getUserKey() };
@@ -245,6 +256,22 @@ function App() {
               <PersonFields person={person} onChange={setPerson} />
             )}
 
+            {option && option.needs === 'period_reading' && (
+              <>
+                <PersonFields person={person} onChange={setPerson} />
+                <div className="field-label" style={{ marginTop: '1rem' }}>Период</div>
+                <div className="mode-group">
+                  {[['week', 'Неделя'], ['month', 'Месяц']].map(([id, title]) => (
+                    <label key={id} className={periodReading === id ? 'selected' : ''}>
+                      <input type="radio" checked={periodReading === id}
+                        onChange={() => setPeriodReading(id)} />
+                      {title}
+                    </label>
+                  ))}
+                </div>
+              </>
+            )}
+
             {option && (option.needs === 'numbers' || option.needs === 'matrix'
               || option.needs === 'biorhythm') && (
               <DateOnlyFields
@@ -307,6 +334,58 @@ function App() {
             footer="Биоритмы считаются строго по формуле, без ИИ — результат не меняется от запроса к запросу"
           >
             <BiorhythmView data={result} />
+          </ResultCard>
+        )}
+
+        {result && selected === 'transit_reading' && result.text && (
+          <ResultCard
+            className="print-section"
+            title="Транзиты на сегодня"
+            subtitle={result.sun_sign ? `Солнце ${result.sun_sign} · аспектов ${result.items_count}` : ''}
+            actions={
+              <button type="button" className="link-btn" onClick={() => window.print()}>Печать</button>
+            }
+            footer="Темы дня собраны из готовых описаний без нейросети — результат не меняется в течение дня"
+          >
+            {result.mood && <p className="reading-head">{result.mood}</p>}
+            {result.items && result.items.length > 0 ? (
+              <ul className="reading-list">
+                {result.items.map((it, i) => (
+                  <li key={i}>
+                    <b>{it.transit_planet} {it.aspect} {it.natal_planet}</b> (орб {it.orb}°)
+                    <div className="reading-list-note">{it.text}</div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>Значимых аспектов к вашей карте сегодня нет — день не задевает важных точек.</p>
+            )}
+          </ResultCard>
+        )}
+
+        {result && selected === 'period_reading' && result.text && (
+          <ResultCard
+            className="print-section"
+            title={result.label}
+            subtitle={`${result.period} — ${result.end} · аспектов ${result.items_count}`}
+            actions={
+              <button type="button" className="link-btn" onClick={() => window.print()}>Печать</button>
+            }
+            footer="Период описан по транзитам без нейросети — результат не меняется задним числом"
+          >
+            {result.touched && result.touched.length > 0 && (
+              <p className="reading-head">
+                Задеты ваши точки: <b>{result.touched.join(', ')}</b>
+              </p>
+            )}
+            <ul className="reading-list">
+              {(result.items || []).map((it, i) => (
+                <li key={i}>
+                  <b>{it.transit_planet} {it.aspect} {it.natal_planet}</b>
+                  <div className="reading-list-note">{it.text}</div>
+                </li>
+              ))}
+            </ul>
           </ResultCard>
         )}
 

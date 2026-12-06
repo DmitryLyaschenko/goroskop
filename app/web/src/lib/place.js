@@ -56,13 +56,18 @@ export function placePayload(person) {
   }
 
   if (mode === 'timezone') {
+    // Пояс не подставляем: человек должен выбрать его сам, иначе
+    // предупреждение «если пояс неверный» превращается в формальность.
+    if (!person.tzName) {
+      return { ok: false, error: 'Выберите часовой пояс места рождения.' };
+    }
     return {
       ok: true,
       fields: {
         place_accuracy: 'timezone',
         latitude: null,
         longitude: null,
-        timezone: person.tzName || 'Europe/Moscow',
+        timezone: person.tzName,
         place_city: '',
       },
     };

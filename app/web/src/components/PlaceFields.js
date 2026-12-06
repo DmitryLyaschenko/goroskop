@@ -33,7 +33,7 @@ export default function PlaceFields({ person, onChange }) {
   const [state, setState] = useState('idle'); // idle | searching | found | empty
   const [candidates, setCandidates] = useState([]);
   const [zones, setZones] = useState([]);
-  const [zoneChoice, setZoneChoice] = useState(person.tzName || 'Europe/Moscow');
+  const [zoneChoice, setZoneChoice] = useState(person.tzName || '');
 
   useEffect(() => {
     if (mode !== 'unknown' && mode !== 'timezone') return;
@@ -78,7 +78,7 @@ export default function PlaceFields({ person, onChange }) {
   function startUnknown(kind) {
     setState('idle');
     setCandidates([]);
-    onChange({ ...person, placeMode: kind, place: null, tzName: zoneChoice });
+    onChange({ ...person, placeMode: kind, place: null, tzName: zoneChoice || '' });
   }
 
   const chosen = person.place;
@@ -190,6 +190,7 @@ export default function PlaceFields({ person, onChange }) {
                   setZoneChoice(e.target.value);
                   set('tzName', e.target.value);
                 }}>
+                <option value="">Выберите часовой пояс</option>
                 {(zones.length ? zones : [{ tz: 'Europe/Moscow', city: 'Москва', offset: '+3' }])
                   .map((z) => (
                     <option key={z.tz} value={z.tz}>

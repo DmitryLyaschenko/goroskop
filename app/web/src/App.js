@@ -115,11 +115,6 @@ function App() {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
         });
-      } else if (selected === 'reading') {
-        response = await fetch(`${API}/reading`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(await personPayload(person)),
-        });
       } else if (selected === 'natal') {
         response = await fetch(`${API}/natal`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -179,6 +174,17 @@ function App() {
   useEffect(() => { loadHistory(); }, []);
 
   /** Подзаголовок карточки: что именно посчитано. */
+  // Подзаголовок натальной карты: дата, время расчёта и оговорка, если время неизвестно.
+  function natalSubtitle() {
+    if (!result) return '';
+    const parts = [];
+    const dt = result.chart_data && result.chart_data.datetime_local;
+    if (dt) parts.push(String(dt).slice(0, 10).split('-').reverse().join('.'));
+    if (result.time_resolved) parts.push(`расчёт на ${result.time_resolved}`);
+    else parts.push('время рождения не указано');
+    return parts.join(' · ');
+  }
+
   function resultSubtitle() {
     if (!result) return '';
     const parts = [];
@@ -432,15 +438,15 @@ function App() {
           </ResultCard>
         )}
 
-        {result && selected === 'reading' && result.sections && (
+        {result && selected === 'natal' && result.sections && (
           <ResultCard
             className="print-section"
-            title="Полный разбор натальной карты"
-            subtitle={resultSubtitle() || `${result.sections_count} сфер`}
+            title="Личная натальная карта"
+            subtitle={natalSubtitle()}
             actions={
               <>
                 <button type="button" className="pdf-btn"
-                  onClick={() => savePdf({ text: result.text, title: 'Полный разбор натальной карты' })}>
+                  onClick={() => savePdf({ svg: result.svg, text: result.text, title: 'Личная натальная карта' })}>
                   Сохранить в PDF
                 </button>
                 <button type="button" className="link-btn" onClick={() => window.print()}>
@@ -459,13 +465,14 @@ function App() {
                 </button>
               </>
             }
-            footer="Разбор собран из готовых текстов без нейросети — результат не меняется от запроса к запросу"
+            footer="Карта и текст собраны без нейросети — результат не меняется от запроса к запросу"
           >
+            <ChartHotspots svg={result.svg} cards={result.cards || {}} title="Натальная карта" />
             <ReadingView data={result} />
           </ResultCard>
         )}
 
-        {result && result.description && selected !== 'numbers' && selected !== 'matrix' && selected !== 'reading' && (
+        {result && result.description && selected !== 'numbers' && selected !== 'matrix' && selected !== 'natal' && (
           <ResultCard
             className="print-section"
             title={option ? option.title : 'Гороскоп'}

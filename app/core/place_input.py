@@ -125,12 +125,18 @@ def houses_are_reliable(place: dict) -> bool:
     return place.get("kind") == "exact"
 
 
-def build_place_note(place: dict) -> Optional[dict]:
-    """Плашка про место рождения. Для точного места плашки нет."""
+def build_place_note(place: dict, for_chart: bool = False) -> Optional[dict]:
+    """Плашка про место рождения. Для точного места плашки нет.
+
+    for_chart — слова для натальной карты: там считаются дома, а не «разбор».
+    """
     kind = place.get("kind")
 
     if kind == "exact":
         return None
+
+    if for_chart:
+        return _chart_place_note(place)
 
     if kind == "timezone":
         city = place.get("center_city") or "центру пояса"
@@ -156,3 +162,37 @@ def build_place_note(place: dict) -> Optional[dict]:
         "поэтому её знак может быть соседним.",
     ]
     return {"kind": "unknown", "headline": head, "lines": lines}
+
+
+def _chart_place_note(place: dict) -> dict:
+    """Та же плашка, но для карты: говорим про карту и дома, а не про разбор."""
+    kind = place.get("kind")
+
+    if kind == "timezone":
+        city = place.get("center_city") or "центру пояса"
+        offset = place.get("offset")
+        return {
+            "kind": "timezone",
+            "headline": "Место рождения указано только часовым поясом",
+            "lines": [
+                f"Карта посчитана по центру пояса (UTC{offset}) — {city}."
+                if offset else "Карта посчитана по центру часового пояса.",
+                "Если пояс указан неверно, ошибка сдвинет всю карту: не только "
+                "дома и Асцендент, но и положение планет по знакам.",
+                "Дома и Асцендент приблизительны: они зависят от точной широты "
+                "и долготы, а не только от пояса.",
+            ],
+        }
+
+    return {
+        "kind": "unknown",
+        "headline": "Место рождения не указано",
+        "lines": [
+            "Карта посчитана по дате, без домов и Асцендента: без места рождения "
+            "их не определить.",
+            "Время рождения тоже не использовано: пока неизвестен пояс, "
+            "«девять утра» не перевести во всемирное время.",
+            "Планеты в знаках верны. Луна за сутки проходит 12–15 градусов, "
+            "поэтому её знак может быть соседним.",
+        ],
+    }

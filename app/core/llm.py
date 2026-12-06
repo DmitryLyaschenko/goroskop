@@ -163,11 +163,3 @@ def generate_sky_today_text(sky_desc: str) -> str:
 Напиши гороскоп на сегодня."""
     return generate_horoscope_text(user, system_prompt=system)
 
-def generate_personality_text(chart_desc: str) -> str:
-    """Specific prompt for natal chart personality."""
-    system = "Ты — астролог-консультант. На основе натальной карты опиши личность человека: сильные стороны, таланты, потенциальные трудности, рекомендации по развитию. Пиши понятно, без излишней мистики. Объём — примерно 350–500 слов (не больше). Без markdown-разметки (никаких #, *, нумерованных списков) — только обычный текст абзацами. Обращайся на «Вы»."
-    user = f"""Натальная карта:
-{chart_desc}
-
-Опиши личность и дай рекомендации."""
-    return generate_horoscope_text(user, system_prompt=system)

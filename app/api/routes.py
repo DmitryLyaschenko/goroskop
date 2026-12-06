@@ -22,6 +22,7 @@ from app.core.matrix import calculate_matrix, arcana_meaning
 from app.core.biorhythm import calculate_biorhythm
 from app.core.reading import (
     build_reading,
+    strip_markdown,
     build_now,
     build_transit_reading,
     build_period_reading,
@@ -35,7 +36,6 @@ from app.core.cards import (
 )
 from app.core.llm import (
     generate_horoscope_text,
-    generate_personality_text,
     generate_compatibility_text,
     generate_transit_text,
     generate_period_forecast_text,
@@ -427,16 +427,35 @@ def _reading_with_time(data: BirthData) -> dict:
 # ---- Endpoints ----
 @router.post("/natal")
 async def natal(data: BirthData):
+    """Личная натальная карта: колесо, карточки и разбор без нейросети.
+
+    Текст собирается из готовых словарей (app/core/readings) — тот же, что
+    в «Полном разборе». Модель здесь не участвует: одинаковый вход даёт
+    одинаковый текст, и это можно проверить.
+    """
     from app.core.place_input import build_place_note, houses_are_reliable
+    from app.core.time_input import (
+        normalize_accuracy, time_for_calc, asc_is_reliable, build_time_note,
+        edges, DAY_PARTS,
+    )
+    from app.core.reading import build_reading
 
     place = _place_of(data)
-    place_note = build_place_note(place)
+    place_note = build_place_note(place, for_chart=True)
     lat, lon = place["lat"], place["lon"]
-    hour, minute = data.hour, data.minute
+
+    # Время разбирается так же, как в разборе: «утро» — это 09:00,
+    # «приблизительно» — указанное время. Раньше карта брала часы напрямую,
+    # поэтому «не знаю время» игнорировалось, а «утро» молча становилось полднем.
+    accuracy = normalize_accuracy(data.time_accuracy, data.hour)
+    hour, minute = time_for_calc(data.hour, data.minute, accuracy, data.day_part)
+
     if place["kind"] == "unknown":
         # Без места часам неоткуда взяться: пояс неизвестен.
         hour, minute = None, None
         lat, lon = 0.0, 0.0
+        accuracy = "unknown"
+
     chart = calculate_natal_chart(
         year=data.year,
         month=data.month,
@@ -447,31 +466,91 @@ async def natal(data: BirthData):
         lat=lat,
         lon=lon
     )
-    # Generate text description for LLM
-    desc_parts = []
-    for planet, pdata in chart["planets"].items():
-        retro = " (R)" if pdata["retrograde"] else ""
-        desc_parts.append(f"{planet}: {pdata['longitude_str']}{retro}")
-    if chart.get("ascendant"):
-        desc_parts.append(f"Асцендент: {chart['ascendant']['longitude_str']}")
-        desc_parts.append(f"MC: {chart['mc']['longitude_str']}")
-    desc = "\n".join(desc_parts)
-    # LLM personality text
-    personality = generate_personality_text(desc)
-    place_text = _note_text(place_note)
-    if place_text:
-        personality = place_text + "\n\n" + personality
-    # SVG chart (placeholder)
-    svg = generate_chart_svg(chart)
-    save_history(data.user_key, "natal", "", "Натальная карта", personality, svg)
-    return {
+    # Признак нужен карте: по нему она объясняет, чего на ней нет.
+    chart["place_known"] = place["kind"] != "unknown"
+
+    asc_reliable = asc_is_reliable(accuracy) and place["kind"] != "unknown"
+
+    # Что сказать под колесом, если домов нет или они посчитаны по догадке.
+    captions = []
+    if place["kind"] == "unknown":
+        captions.append("Дома и Асцендент не показаны: неизвестно место рождения")
+    elif accuracy == "unknown":
+        captions.append("Дома и Асцендент не показаны: неизвестно время рождения")
+    elif accuracy == "part_of_day":
+        captions.append(
+            f"Дома и Асцендент посчитаны на {hour:02d}:{minute or 0:02d}: "
+            f"известно только время суток"
+        )
+    elif accuracy == "approx":
+        captions.append(
+            f"Дома и Асцендент посчитаны на {hour:02d}:{minute or 0:02d}: "
+            f"время рождения приблизительное"
+        )
+
+    # Разброс времени нужен, чтобы честно сказать про Асцендент и Луну.
+    asc_before = asc_after = moon_before = moon_after = None
+
+    def chart_at(h, m):
+        return calculate_natal_chart(
+            year=data.year, month=data.month, day=data.day,
+            hour=h, minute=m, tz_name=data.timezone, lat=lat, lon=lon,
+        )
+
+    if accuracy == "approx" and hour is not None:
+        (hb, mb, lb), (ha, ma, la) = edges(hour, minute or 0, data.time_range_minutes or 60)
+        cb, ca = chart_at(hb, mb), chart_at(ha, ma)
+        asc_before = {"time": lb, "sign": _sign_of(cb)}
+        asc_after = {"time": la, "sign": _sign_of(ca)}
+        moon_before, moon_after = _moon_sign_of(cb), _moon_sign_of(ca)
+    elif accuracy == "part_of_day":
+        part = DAY_PARTS.get(data.day_part or "morning") or DAY_PARTS["morning"]
+        cb, ca = chart_at(part["h_from"], 0), chart_at(part["h_to"] % 24, 0)
+        moon_before, moon_after = _moon_sign_of(cb), _moon_sign_of(ca)
+    elif accuracy == "unknown":
+        cb, ca = chart_at(0, 0), chart_at(23, 0)
+        moon_before, moon_after = _moon_sign_of(cb), _moon_sign_of(ca)
+
+    time_note = build_time_note(
+        accuracy=accuracy, calc_hour=hour, calc_minute=minute,
+        range_minutes=data.time_range_minutes, day_part=data.day_part,
+        asc_before=asc_before, asc_after=asc_after,
+        moon_before=moon_before, moon_after=moon_after,
+        for_chart=True,
+    )
+    if place["kind"] == "unknown":
+        # Плашка места уже объясняет, почему время не использовано. Две
+        # оговорки подряд читались бы как два разных признания, причём
+        # вторая валила бы вину на время, которого и так нет.
+        time_note = None
+
+    # Текст — из готовых словарей. Никакой модели.
+    result = build_reading(chart, asc_reliable=asc_reliable,
+                           time_note=time_note, place_note=place_note)
+    result["title"] = "Личная натальная карта"
+
+    svg = generate_chart_svg(chart, captions=captions)
+    # В историю кладём текст без разметки: её показывают и сайт, и бот,
+    # а звёздочки в готовом тексте выглядят как мусор.
+    plain_text = strip_markdown(result["text"])
+    save_history(data.user_key, "natal", "", "Личная натальная карта",
+                 plain_text, svg)
+
+    result.update({
         "chart_data": chart,
-        "description": personality,
         "svg": svg,
         "cards": planets_in_signs(chart),
+        # Бот и старые клиенты читают поле description. Telegram шлёт текст
+        # без разметки, поэтому выделения-звёздочки там только мешают —
+        # отдаём тот же текст, но чистыми абзацами.
+        "description": plain_text,
         "place_note": place_note,
         "houses_reliable": houses_are_reliable(place),
-    }
+        "asc_reliable": asc_reliable,
+        "time_accuracy": accuracy,
+        "time_resolved": f"{hour:02d}:{(minute or 0):02d}" if hour is not None else None,
+    })
+    return result
 
 
 @router.get("/card")

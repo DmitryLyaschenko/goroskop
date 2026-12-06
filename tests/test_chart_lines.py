@@ -56,9 +56,15 @@ def test_svg_without_houses_still_has_aspect_lines():
 
 
 def test_svg_without_houses_explains_why():
+    """Причина подписи зависит от того, чего именно не хватает.
+
+    Если карта построена напрямую (без сведений о месте), честнее сказать
+    про время: именно из-за него дома не посчитаны. Про место пишет
+    эндпоинт, который это место знает.
+    """
     svg = generate_chart_svg(chart(hour=None, minute=None))
     assert "Дома и Асцендент не показаны" in svg
-    assert "неизвестно место рождения" in svg
+    assert "неизвестно время рождения" in svg
     assert "Аспекты Луны не показаны" in svg
 
 

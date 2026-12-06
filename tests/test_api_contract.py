@@ -84,13 +84,18 @@ BIRTH = {
 # ---------- /natal: обязательные поля и типы ----------
 
 def test_natal_required_fields(client):
-    """Ответ /natal содержит chart_data, description, svg."""
+    """Ответ /natal содержит chart_data, description, svg.
+
+    С 2026-12 текст натальной карты собирается из готовых словарей,
+    поэтому заглушка LLM здесь появляться не должна.
+    """
     r = client.post("/api/natal", json=BIRTH)
     assert r.status_code == 200
     body = r.json()
     assert set(body) >= {"chart_data", "description", "svg"}, sorted(body)
     assert body["description"], "описание пустое"
-    assert "ЗАГЛУШКА" in body["description"], "описание пришло не от LLM-слоя"
+    assert "ЗАГЛУШКА" not in body["description"], "описание пришло от LLM-слоя"
+    assert body["sections_count"] == 14
 
 
 def test_natal_returns_cards(client):

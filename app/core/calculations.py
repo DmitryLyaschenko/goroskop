@@ -483,19 +483,28 @@ def calculate_sky_today(lat: float = 55.7558, lon: float = 37.6176) -> Dict:
     
     return result
 
-def generate_chart_svg(chart_data: Dict, size: int = 560) -> str:
+def generate_chart_svg(chart_data: Dict, size: int = 560,
+                       captions: list | None = None) -> str:
     """Натальная карта: колесо в стиле pigmus (тёмный фон, золото).
-    Знаки зодиака, дома, планеты, ASC/MC и линии аспектов."""
+    Знаки зодиака, дома, планеты, ASC/MC и линии аспектов.
+
+    captions — строки под колесом. Если не переданы, они выводятся сами:
+    без домов надо объяснить, чего на карте нет и почему, иначе пустое
+    место читается как поломка, а не как честно не посчитанные дома.
+    """
     import math
 
     houses_present = bool(chart_data.get("houses"))
-    # Без домов под колесом нужна подпись: иначе пустое место в центре
-    # выглядит как поломка, а не как честно не посчитанные дома.
-    caption_lines = []
-    if not houses_present:
-        caption_lines.append("Дома и Асцендент не показаны: неизвестно место рождения")
+    if captions is None:
+        captions = []
+        if not houses_present:
+            if chart_data.get("place_known") is False:
+                captions.append("Дома и Асцендент не показаны: неизвестно место рождения")
+            else:
+                captions.append("Дома и Асцендент не показаны: неизвестно время рождения")
         if chart_data.get("aspects_moon_excluded"):
-            caption_lines.append("Аспекты Луны не показаны: неизвестно время рождения")
+            captions.append("Аспекты Луны не показаны: неизвестно время рождения")
+    caption_lines = list(captions)
     extra_h = 16 * len(caption_lines)
 
     SIGNS_SHORT = ["Овен","Телец","Близнецы","Рак","Лев","Дева","Весы","Скорпион","Стрелец","Козерог","Водолей","Рыбы"]

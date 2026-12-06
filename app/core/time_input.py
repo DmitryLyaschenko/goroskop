@@ -105,14 +105,26 @@ def build_time_note(accuracy: str,
                     asc_before: Optional[dict] = None,
                     asc_after: Optional[dict] = None,
                     moon_before: Optional[str] = None,
-                    moon_after: Optional[str] = None) -> Optional[dict]:
+                    moon_after: Optional[str] = None,
+                    for_chart: bool = False) -> Optional[dict]:
     """Текст предупреждения над разбором.
 
     Возвращает None, если предупреждать не о чем (точное время).
     Иначе — {kind, headline, lines} для показа и для текстовой версии.
+
+    for_chart — те же предупреждения для натальной карты. Отличаются словами:
+    в разборе четырнадцати сфер есть «впечатление о вас» и «связки», а в карте
+    ничего этого нет, зато есть дома. Одинаковый текст в двух разных разделах
+    читался бы как ошибка.
     """
     if accuracy == "exact":
         return None
+
+    if for_chart:
+        return _chart_time_note(
+            accuracy, calc_hour, calc_minute, range_minutes, day_part,
+            moon_before, moon_after,
+        )
 
     # --- приблизительное время ---
     if accuracy == "approx":
@@ -158,9 +170,10 @@ def build_time_note(accuracy: str,
     if accuracy == "part_of_day":
         part = DAY_PARTS.get(day_part or "morning") or DAY_PARTS["morning"]
         mid = _hhmm(part["mid"], 0)
+        # Заголовок уже говорит «известно только как утро» — второй раз
+        # ту же фразу в тексте не повторяем.
         lines = [
-            f"Время рождения известно только как «{part['title']}». Разбор "
-            f"посчитан на {mid} — середину этого отрезка.",
+            f"Разбор посчитан на {mid} — середину этого отрезка.",
             "Асцендент при таком разбросе меняется всегда, поэтому впечатление, "
             "которое вы производите на других, в разбор не включено.",
         ]
@@ -178,6 +191,60 @@ def build_time_note(accuracy: str,
         "Разбор не включает впечатление, которое вы производите на других: "
         "без времени эта часть невозможна.",
         "Остальные тринадцать тем от времени не зависят и посчитаны полностью.",
+    ]
+    moon = _moon_line(moon_before, moon_after)
+    if moon:
+        lines.append(moon)
+    return {
+        "kind": "unknown",
+        "headline": "Время рождения не указано",
+        "lines": lines,
+    }
+
+
+def _chart_time_note(accuracy: str,
+                     calc_hour: Optional[int],
+                     calc_minute: Optional[int],
+                     range_minutes: Optional[int],
+                     day_part: Optional[str],
+                     moon_before: Optional[str],
+                     moon_after: Optional[str]) -> Optional[dict]:
+    """Предупреждение о времени для натальной карты (без слов «разбор» и «впечатление»)."""
+    # При неизвестном времени часов нет вовсе — строку с временем не строим.
+    mid = _hhmm(calc_hour, calc_minute or 0) if calc_hour is not None else None
+
+    if accuracy == "approx":
+        span = range_minutes or 60
+        return {
+            "kind": "approx",
+            "headline": "Время рождения указано приблизительно",
+            "lines": [
+                f"Дома и Асцендент посчитаны на {mid} — по указанному вами времени.",
+                f"Ошибка в пределах {_span_words(span)} может сдвинуть дома "
+                f"и Асцендент, а вместе с ними и связки, которые на них опираются.",
+            ],
+        }
+
+    if accuracy == "part_of_day":
+        part = DAY_PARTS.get(day_part or "morning") or DAY_PARTS["morning"]
+        mid = _hhmm(part["mid"], 0)
+        lines = [
+            f"Дома и Асцендент посчитаны на {mid} — середину этого отрезка.",
+            "При таком разбросе Асцендент меняется всегда, поэтому связки "
+            "по нему в разборе не приводятся, а на карте он показан условно.",
+        ]
+        moon = _moon_line(moon_before, moon_after)
+        if moon:
+            lines.append(moon)
+        return {
+            "kind": "part_of_day",
+            "headline": f"Время рождения известно только как «{part['title']}»",
+            "lines": lines,
+        }
+
+    lines = [
+        "Дома и Асцендент не посчитаны: без времени рождения их не определить.",
+        "Остальные темы от времени не зависят и посчитаны полностью.",
     ]
     moon = _moon_line(moon_before, moon_after)
     if moon:

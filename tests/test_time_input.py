@@ -124,6 +124,12 @@ def test_approx_with_different_signs_names_both_signs():
     assert "может быть другим" in text
 
 
+def test_part_of_day_note_does_not_repeat_headline():
+    """Заголовок и первый абзац не должны начинаться одинаково."""
+    note = build_time_note("part_of_day", 9, 0, day_part="morning")
+    assert not note["lines"][0].startswith("Время рождения известно только как")
+
+
 def test_part_of_day_note_explains_what_is_missing():
     note = build_time_note("part_of_day", 9, 0, day_part="morning")
     text = " ".join(note["lines"])

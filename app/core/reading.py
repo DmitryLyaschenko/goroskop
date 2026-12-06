@@ -159,6 +159,13 @@ PLANET_RU = {
 }
 
 
+def strip_markdown(text: str) -> str:
+    """Убирает выделения **жирным** — для каналов, которые шлют текст без разметки."""
+    if not text:
+        return ""
+    return text.replace("**", "")
+
+
 def sign_from_longitude_str(s: str) -> str | None:
     """«24°20' Телец» → «Телец»."""
     if not s:

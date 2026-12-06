@@ -15,18 +15,24 @@ import DateOnlyFields from './components/DateOnlyFields';
 import NumbersView from './components/NumbersView';
 import MatrixView from './components/MatrixView';
 import ReadingView from './components/ReadingView';
+import { parseRoute, go, savePerson, loadPerson, saveResult, loadResult } from './lib/router';
 
 function App() {
-  const [selected, setSelected] = useState(null); // id варианта
-  const [kind, setKind] = useState('общий');
-  const [person, setPerson] = useState(emptyPerson());
-  const [person2, setPerson2] = useState(emptyPerson());
-  const [result, setResult] = useState(null);
+  // Адрес страницы — единственный источник навигации: из него выводятся
+  // выбранный раздел и открытая история. Так работают кнопки «назад/вперёд»
+  // и F5 не выбрасывает на начальную страницу.
+  const [route, setRoute] = useState(parseRoute());
+  const selected = route.view === 'home' || route.view === 'history' ? null : route.section;
+  const showHistory = route.view === 'history';
+
+  const [kind, setKind] = useState(() => loadPerson({ kind: 'общий' }).kind);
+  const [person, setPerson] = useState(() => loadPerson({ person: emptyPerson() }).person);
+  const [person2, setPerson2] = useState(() => loadPerson({ person2: emptyPerson() }).person2);
+  const [result, setResult] = useState(() => (route.view === 'result' ? loadResult(route.section) : null));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [history, setHistory] = useState([]);
-  const [showHistory, setShowHistory] = useState(false);
-  const [periodReading, setPeriodReading] = useState('week');
+  const [periodReading, setPeriodReading] = useState(() => loadPerson({ periodReading: 'week' }).periodReading);
 
   const option = OPTIONS.find((o) => o.id === selected);
 
@@ -155,7 +161,11 @@ function App() {
         });
       }
       if (!response.ok) throw new Error(`Ошибка сервера (${response.status})`);
-      setResult(await response.json());
+      const data = await response.json();
+      setResult(data);
+      saveResult(selected, data);
+      // Адрес меняем после успеха: «назад» вернёт к форме, «вперёд» — к результату.
+      go({ view: 'result', section: selected });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -171,7 +181,49 @@ function App() {
     } catch (e) { /* ignore */ }
   }
 
+  useEffect(() => {
+    // Переход по кнопкам браузера и F5: приводим экран к адресу.
+    function applyRoute() {
+      const next = parseRoute();
+      // Неизвестный раздел в адресе — возвращаем на список вариантов.
+      if (next.section && !OPTIONS.some((o) => o.id === next.section)) {
+        go({ view: 'home' }, { replace: true });
+        return;
+      }
+      if (next.view === 'result') {
+        const stored = loadResult(next.section);
+        if (!stored) {
+          // Результата в этой сессии нет — показываем форму раздела.
+          go({ view: 'form', section: next.section }, { replace: true });
+          return;
+        }
+        setResult(stored);
+        setError('');
+      } else if (next.view === 'home') {
+        setResult(null);
+      } else if (next.view === 'history') {
+        setResult(null);
+        loadHistory();
+      } else {
+        setResult(null);
+      }
+      setRoute(next);
+    }
+    applyRoute();
+    window.addEventListener('hashchange', applyRoute);
+    window.addEventListener('popstate', applyRoute);
+    return () => {
+      window.removeEventListener('hashchange', applyRoute);
+      window.removeEventListener('popstate', applyRoute);
+    };
+  }, []);
+
   useEffect(() => { loadHistory(); }, []);
+
+  // Введённые данные переживают перезагрузку страницы.
+  useEffect(() => {
+    savePerson({ kind, person, person2, periodReading });
+  }, [kind, person, person2, periodReading]);
 
   /** Подзаголовок карточки: что именно посчитано. */
   // Подзаголовок натальной карты: дата, время расчёта и оговорка, если время неизвестно.
@@ -218,15 +270,15 @@ function App() {
         </div>
         {!selected && !showHistory && (
           <HomeTiles
-            onSelect={(id) => { setSelected(id); setShowHistory(false); setResult(null); setError(''); }}
-            onHistory={() => { setShowHistory(true); loadHistory(); }}
+            onSelect={(id) => { setError(''); go({ view: 'form', section: id }); }}
+            onHistory={() => go({ view: 'history' })}
           />
         )}
 
         {selected && (
           <form onSubmit={handleSubmit} className="card">
             <div className="back-row">
-              <button type="button" className="link-btn" onClick={() => { setSelected(null); setShowHistory(false); setResult(null); setError(''); }}>
+              <button type="button" className="link-btn" onClick={() => { setError(''); go({ view: 'home' }); }}>
                 ← Все варианты
               </button>
               <span className="mode-title">{option && option.title}</span>
@@ -498,7 +550,7 @@ function App() {
         {showHistory && !selected && (
           <div className="card">
             <div className="back-row">
-              <button type="button" className="link-btn" onClick={() => setShowHistory(false)}>← Все варианты</button>
+              <button type="button" className="link-btn" onClick={() => go({ view: 'home' })}>← Все варианты</button>
               <span className="mode-title">История за 7 дней</span>
             </div>
             {history.length === 0 && <p style={{ color: 'var(--text-secondary)' }}>Записей пока нет.</p>}

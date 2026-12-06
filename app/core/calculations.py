@@ -175,10 +175,20 @@ def calculate_natal_chart(
             # Если не удалось посчитать дома (редко, но возможно)
             result["houses_error"] = str(e)
     
-    # Аспекты между планетами
-    if time_known and len(result["planets"]) >= 2:
+    # Аспекты между планетами.
+    # Считаются и без времени рождения: аспект — это угол между планетами,
+    # дома для него не нужны. Раньше при неизвестном времени список был пуст,
+    # и карта выглядела пустым колесом с одними планетами. Луну при этом
+    # пропускаем: за сутки она проходит 12–15 градусов, и её аспект может
+    # оказаться не тем, что был в момент рождения.
+    if len(result["planets"]) >= 2:
         aspects = []
-        planet_names = list(result["planets"].keys())
+        planet_names = [
+            n for n in result["planets"].keys()
+            if time_known or n != "Луна"
+        ]
+        if not time_known:
+            result["aspects_moon_excluded"] = True
         for i in range(len(planet_names)):
             for j in range(i+1, len(planet_names)):
                 p1 = planet_names[i]
@@ -478,6 +488,16 @@ def generate_chart_svg(chart_data: Dict, size: int = 560) -> str:
     Знаки зодиака, дома, планеты, ASC/MC и линии аспектов."""
     import math
 
+    houses_present = bool(chart_data.get("houses"))
+    # Без домов под колесом нужна подпись: иначе пустое место в центре
+    # выглядит как поломка, а не как честно не посчитанные дома.
+    caption_lines = []
+    if not houses_present:
+        caption_lines.append("Дома и Асцендент не показаны: неизвестно место рождения")
+        if chart_data.get("aspects_moon_excluded"):
+            caption_lines.append("Аспекты Луны не показаны: неизвестно время рождения")
+    extra_h = 16 * len(caption_lines)
+
     SIGNS_SHORT = ["Овен","Телец","Близнецы","Рак","Лев","Дева","Весы","Скорпион","Стрелец","Козерог","Водолей","Рыбы"]
     ASPECT_COLORS = {
         "соединение": "#d4af37", "трин": "#4caf50", "секстиль": "#4caf50",
@@ -496,7 +516,8 @@ def generate_chart_svg(chart_data: Dict, size: int = 560) -> str:
         return cx + r * math.cos(a), cy - r * math.sin(a)
 
     parts = []
-    parts.append(f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" xmlns="http://www.w3.org/2000/svg">')
+    parts.append(f'<svg width="{size}" height="{size + extra_h}" '
+                 f'viewBox="0 0 {size} {size + extra_h}" xmlns="http://www.w3.org/2000/svg">')
     parts.append(f'<rect width="{size}" height="{size}" fill="#0f1412"/>')
     parts.append(f'<circle cx="{cx}" cy="{cy}" r="{R_out}" fill="#141a17" stroke="#d4af37" stroke-width="1.5"/>')
     parts.append(f'<circle cx="{cx}" cy="{cy}" r="{R_sign}" fill="none" stroke="#2a3632" stroke-width="1"/>')
@@ -644,6 +665,12 @@ def generate_chart_svg(chart_data: Dict, size: int = 560) -> str:
             f'<circle class="hit" data-key="MC_{mc_sign}" data-angle="MC" '
             f'cx="{mx2:.1f}" cy="{my2:.1f}" r="18" fill="transparent" '
             f'stroke="none" style="cursor:pointer"><title>Середина неба: {mc_sign}</title></circle>'
+        )
+
+    for i, line in enumerate(caption_lines):
+        parts.append(
+            f'<text x="{cx}" y="{size + 12 + i * 16}" fill="#7d8a84" font-size="10" '
+            f'font-family="sans-serif" text-anchor="middle">{line}</text>'
         )
 
     parts.append('</svg>')

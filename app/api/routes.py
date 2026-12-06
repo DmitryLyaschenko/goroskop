@@ -104,6 +104,12 @@ class BirthData(BaseModel):
     time_accuracy: str = Field("exact", max_length=16)
     time_range_minutes: Optional[int] = Field(None)
     day_part: Optional[str] = Field(None, max_length=16)
+    # Насколько известно место рождения:
+    # exact — выбран конкретный населённый пункт,
+    # timezone — известен только часовой пояс,
+    # unknown — не известно совсем.
+    place_accuracy: str = Field("exact", max_length=16)
+    place_city: str = Field("", max_length=200)
     user_key: str = Field("", max_length=100)
 
     @model_validator(mode="after")
@@ -132,6 +138,15 @@ class BirthData(BaseModel):
         from app.core.time_input import ACCURACIES
         if v not in ACCURACIES:
             raise ValueError(f"неизвестный вид точности времени: {v!r}")
+        return v
+
+    @field_validator("place_accuracy")
+    @classmethod
+    def _check_place_accuracy(cls, v: str) -> str:
+        """Неизвестный вид места — 422. Иначе можно случайно вернуть Москву."""
+        from app.core.place_input import PLACE_ACCURACIES
+        if v not in PLACE_ACCURACIES:
+            raise ValueError(f"неизвестный вид места рождения: {v!r}")
         return v
 
     @field_validator("time_range_minutes")
@@ -262,9 +277,36 @@ class BiorhythmRequest(BaseModel):
 
 # Helper to fill missing lat/lon from timezone? We'll keep simple: use defaults if not provided.
 def _get_coords(data: BirthData) -> tuple[float, float]:
-    lat = data.latitude if data.latitude is not None else 55.7558  # Moscow default
-    lon = data.longitude if data.longitude is not None else 37.6176
-    return lat, lon
+    """Координаты места рождения с учётом того, насколько место известно.
+
+    Раньше здесь молча подставлялась Москва. Теперь подстановки нет:
+    если место неизвестно, вызывающий код обязан решить, что делать.
+    Для старых эндпоинтов, где место не спрашивается (общий фон дня),
+    оставлен явный центр пояса пользователя.
+    """
+    place = _place_of(data)
+    if place["lat"] is None or place["lon"] is None:
+        from app.core.place_input import TZ_HINTS
+        hint = TZ_HINTS.get(data.timezone)
+        if hint:
+            return hint[1], hint[2]
+        return 0.0, 0.0
+    return place["lat"], place["lon"]
+
+
+def _place_of(data: BirthData) -> dict:
+    """Вид места рождения и координаты для расчёта (см. app/core/place_input.py)."""
+    from app.core.place_input import normalize_place
+    return normalize_place(
+        data.place_accuracy, data.latitude, data.longitude, data.timezone
+    )
+
+
+def _note_text(note: Optional[dict]) -> str:
+    """Плашка в виде обычного текста — для ответов, где нет отдельного поля."""
+    if not note:
+        return ""
+    return "\n".join([f"{note['headline']}."] + list(note.get("lines") or []))
 
 
 def _sign_of(chart: dict, point: str = "asc") -> Optional[str]:
@@ -290,16 +332,36 @@ def _reading_with_time(data: BirthData) -> dict:
 
     Возвращает готовый ответ build_reading: с предупреждением о качестве
     входных данных и без связки по Асценденту, если время недостоверно.
+    Место рождения учитывается так же: если оно неизвестно, дома и Асцендент
+    не считаются вовсе, а в ответе появляется place_note.
     """
     from app.core.time_input import (
         normalize_accuracy, time_for_calc, asc_is_reliable,
         edges, build_time_note, DAY_PARTS,
     )
+    from app.core.place_input import build_place_note, houses_are_reliable
 
-    lat, lon = _get_coords(data)
+    place = _place_of(data)
+    place_note = build_place_note(place)
+    houses_ok = houses_are_reliable(place)
+
+    lat, lon = place["lat"], place["lon"]
+
     accuracy = normalize_accuracy(data.time_accuracy, data.hour)
     hour, minute = time_for_calc(data.hour, data.minute, accuracy, data.day_part)
-    asc_reliable = asc_is_reliable(accuracy)
+
+    if place["kind"] == "unknown":
+        # Без места время не к чему привязать: «девять утра» — девять утра где?
+        # Поэтому карта считается по дате, без домов. Это не потеря данных,
+        # а отказ выдумывать широту и долготу.
+        hour, minute = None, None
+        accuracy = "unknown"
+
+    asc_reliable = asc_is_reliable(accuracy) and place["kind"] != "unknown"
+
+    if place["kind"] == "timezone":
+        # Дома считаем, но честно помечаем: пояс — не место.
+        houses_ok = False
 
     chart = calculate_natal_chart(
         year=data.year, month=data.month, day=data.day,
@@ -333,35 +395,54 @@ def _reading_with_time(data: BirthData) -> dict:
         ca = chart_at(23, 0)
         moon_before, moon_after = _moon_sign_of(cb), _moon_sign_of(ca)
 
-    time_note = build_time_note(
-        accuracy=accuracy,
-        calc_hour=hour,
-        calc_minute=minute,
-        range_minutes=data.time_range_minutes,
-        day_part=data.day_part,
-        asc_before=asc_before,
-        asc_after=asc_after,
-        moon_before=moon_before,
-        moon_after=moon_after,
-    )
+    if place["kind"] == "unknown":
+        # Плашка про место уже объясняет, почему время не использовано.
+        # Две плашки подряд читались бы как два разных признания.
+        time_note = None
+    else:
+        time_note = build_time_note(
+            accuracy=accuracy,
+            calc_hour=hour,
+            calc_minute=minute,
+            range_minutes=data.time_range_minutes,
+            day_part=data.day_part,
+            asc_before=asc_before,
+            asc_after=asc_after,
+            moon_before=moon_before,
+            moon_after=moon_after,
+        )
 
-    result = build_reading(chart, asc_reliable=asc_reliable, time_note=time_note)
+    result = build_reading(chart, asc_reliable=asc_reliable,
+                           time_note=time_note, place_note=place_note)
     result["time_accuracy"] = accuracy
     result["time_resolved"] = (
         f"{hour:02d}:{(minute or 0):02d}" if hour is not None else None
     )
+    result["place_accuracy"] = place["kind"]
+    result["place_note"] = place_note
+    result["houses_reliable"] = houses_ok
+    result["place_city"] = data.place_city or None
     return result
 
 # ---- Endpoints ----
 @router.post("/natal")
 async def natal(data: BirthData):
-    lat, lon = _get_coords(data)
+    from app.core.place_input import build_place_note, houses_are_reliable
+
+    place = _place_of(data)
+    place_note = build_place_note(place)
+    lat, lon = place["lat"], place["lon"]
+    hour, minute = data.hour, data.minute
+    if place["kind"] == "unknown":
+        # Без места часам неоткуда взяться: пояс неизвестен.
+        hour, minute = None, None
+        lat, lon = 0.0, 0.0
     chart = calculate_natal_chart(
         year=data.year,
         month=data.month,
         day=data.day,
-        hour=data.hour,
-        minute=data.minute,
+        hour=hour,
+        minute=minute,
         tz_name=data.timezone,
         lat=lat,
         lon=lon
@@ -377,6 +458,9 @@ async def natal(data: BirthData):
     desc = "\n".join(desc_parts)
     # LLM personality text
     personality = generate_personality_text(desc)
+    place_text = _note_text(place_note)
+    if place_text:
+        personality = place_text + "\n\n" + personality
     # SVG chart (placeholder)
     svg = generate_chart_svg(chart)
     save_history(data.user_key, "natal", "", "Натальная карта", personality, svg)
@@ -385,6 +469,8 @@ async def natal(data: BirthData):
         "description": personality,
         "svg": svg,
         "cards": planets_in_signs(chart),
+        "place_note": place_note,
+        "houses_reliable": houses_are_reliable(place),
     }
 
 
@@ -464,7 +550,36 @@ async def reading_plain(data: BirthData):
         "chars": result["chars"],
         "sections_count": result["sections_count"],
         "time_note": result.get("time_note"),
+        "place_note": result.get("place_note"),
     }
+
+
+@router.get("/geo/search")
+async def geo_search(q: str = "", limit: int = 5):
+    """Поиск населённого пункта для места рождения.
+
+    Возвращает до пяти вариантов с областью, страной, координатами
+    и часовым поясом. Пустой список — нормальный ответ: решение, что делать
+    дальше, принимает человек, а не сервер. Раньше браузер брал первый
+    результат и подставлял московский пояс, из-за чего Омск считался
+    по Москве, а Токио — тоже.
+    """
+    from app.core.geocode import search
+    results = search(q, limit=limit)
+    return {
+        "query": q,
+        "found": len(results),
+        "results": results,
+        # Если пояс не определился, фронтенд обязан спросить его отдельно.
+        "need_timezone": bool(results) and any(r["timezone"] is None for r in results),
+    }
+
+
+@router.get("/geo/zones")
+async def geo_zones():
+    """Список часовых поясов с городом-представителем — для случая «место неизвестно»."""
+    from app.core.place_input import ZONE_CHOICES
+    return {"zones": ZONE_CHOICES}
 
 
 @router.get("/reading/sections")
@@ -603,12 +718,25 @@ async def compatibility(req: CompatibilityRequest):
         asp_lines.append(f"{asp['planet1']} {asp['aspect_name']} {asp['planet2']} (угол {asp['exact_angle']:.1f}°)")
     aspects_summary = "\n".join(asp_lines) if asp_lines else "Не найдено значимых аспектов."
     compatibility_text = generate_compatibility_text(text1, text2, aspects_summary)
+    # Место рождения у каждого своё: если оно известно неточно, говорим об этом
+    # прямо в тексте — иначе человек прочитает разбор, не зная оговорки.
+    from app.core.place_input import build_place_note
+    notes = []
+    for who, person in (("Первый человек", req.person1), ("Второй человек", req.person2)):
+        n = build_place_note(_place_of(person))
+        if n:
+            # Без пометки «чей это» две оговорки подряд читаются как одна.
+            n = dict(n, headline=f"{who}: {n['headline'][0].lower()}{n['headline'][1:]}")
+            notes.append(n)
+    for n in reversed(notes):
+        compatibility_text = _note_text(n) + "\n\n" + compatibility_text
     save_history(req.person1.user_key, "compatibility", "", "Совместимость", compatibility_text)
     return {
         "chart1": chart1,
         "chart2": chart2,
         "compatibility_data": comp,
-        "description": compatibility_text
+        "description": compatibility_text,
+        "place_notes": notes,
     }
 
 

@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import './index.css';
 
 import { OPTIONS, KINDS, API } from './lib/cities';
-import { getUserKey, gmtToTz, resolveCity, emptyPerson } from './lib/utils';
+import { getUserKey, emptyPerson } from './lib/utils';
+import { placePayload } from './lib/place';
 import { tidy } from './lib/text';
 import { savePdf } from './lib/export';
 import PersonFields from './components/PersonFields';
@@ -29,6 +30,12 @@ function App() {
 
   const option = OPTIONS.find((o) => o.id === selected);
 
+  // Координаты для «фона дня»: выбранное место, иначе центр пояса.
+  function homeCoords(p) {
+    if (p && p.place && p.place.lat != null) return { lat: p.place.lat, lon: p.place.lon };
+    return { lat: 55.7558, lon: 37.6176 };
+  }
+
   async function personPayload(p) {
     const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(p.date || '');
     if (!m) throw new Error('Укажите дату рождения в формате ДД.ММ.ГГГГ.');
@@ -50,28 +57,18 @@ function App() {
     // Для «части суток» и «не знаю» время не передаём: сервер сам решит,
     // что считать, и честно отметит в разборе, что именно потеряно.
 
-    // Город и часовой пояс
-    let lat = 55.7558, lon = 37.6176, tz = null;
-    let cityResolved = false;
-    if (!p.noCity && p.city.trim()) {
-      try {
-        const r = await resolveCity(p.city);
-        lat = r.lat; lon = r.lon; tz = r.tz; cityResolved = true;
-      } catch (e) { cityResolved = false; }
-    }
-    // Если город не распознан (и не стоит «Не помню») → требуем явно указать GMT
-    if (!cityResolved) {
-      const explicit = p.gmtChosen || p.noCity;
-      if (!explicit || p.gmt === '' || p.gmt === undefined || p.gmt === null) {
-        throw new Error('Место рождения не распознано, выберите часовой пояс места рождения.');
-      }
-      tz = gmtToTz(p.gmt);
-      if (!tz) throw new Error('Место рождения не распознано, выберите часовой пояс места рождения.');
-    }
+    // Место рождения. Никаких подстановок: если место не выбрано,
+    // честно говорим, что именно нужно сделать, и не отправляем Москву.
+    const place = placePayload(p);
+    if (!place.ok) throw new Error(place.error);
 
     return {
       year, month, day, hour, minute,
-      timezone: tz, latitude: lat, longitude: lon,
+      timezone: place.fields.timezone,
+      latitude: place.fields.latitude,
+      longitude: place.fields.longitude,
+      place_accuracy: place.fields.place_accuracy,
+      place_city: place.fields.place_city,
       time_accuracy: accuracy,
       time_range_minutes: accuracy === 'approx' ? (p.timeRange || 60) : null,
       day_part: accuracy === 'part_of_day' ? (p.dayPart || 'morning') : null,
@@ -85,7 +82,8 @@ function App() {
     try {
       let response;
       if (selected === 'sky') {
-        const body = { user_key: getUserKey(), latitude: 55.7558, longitude: 37.6176 };
+        const c = homeCoords(person);
+        const body = { user_key: getUserKey(), latitude: c.lat, longitude: c.lon };
         if (person.personalize) {
           body.birth_data = await personPayload(person);
         }
@@ -111,7 +109,8 @@ function App() {
           body: JSON.stringify({ birth_data: await personPayload(person), period: periodReading, user_key: getUserKey() }),
         });
       } else if (selected === 'now') {
-        const body = { latitude: 55.7558, longitude: 37.6176, user_key: getUserKey() };
+        const c0 = homeCoords(person);
+        const body = { latitude: c0.lat, longitude: c0.lon, user_key: getUserKey() };
         response = await fetch(`${API}/now`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
@@ -134,7 +133,7 @@ function App() {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             day: parseInt(m[1]), month: parseInt(m[2]), year: parseInt(m[3]),
-            timezone: person.timezone || 'Europe/Moscow',
+            timezone: (person.place && person.place.timezone) || person.tzName || 'Europe/Moscow',
             user_key: getUserKey(),
           }),
         });
@@ -164,10 +163,6 @@ function App() {
       setResult(await response.json());
     } catch (err) {
       setError(err.message);
-      if (err.message && err.message.indexOf('Место рождения не распознано') === 0) {
-        setPerson((p) => ({ ...p, noCity: true, showGmt: true }));
-        setPerson2((p) => ({ ...p, noCity: true, showGmt: true }));
-      }
     } finally {
       setLoading(false);
     }

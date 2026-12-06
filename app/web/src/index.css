@@ -1497,3 +1497,90 @@ details summary { cursor: pointer; color: var(--accent); }
   color: var(--text-muted);
   font-style: italic;
 }
+
+/* ── Место рождения: поиск, варианты, запасные пути ──────────────────── */
+.place-block { margin-top: 0.25rem; }
+
+.city-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.city-row input { flex: 1 1 auto; }
+
+.btn-lite {
+  flex: 0 0 auto;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.55rem 1rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.btn-lite:hover { border-color: var(--accent); }
+
+.link-btn {
+  display: inline-block;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font-size: 0.88rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link-btn:hover { color: var(--text); }
+
+.place-unknown-link { margin-top: 0.9rem; }
+
+.place-chosen {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: baseline;
+}
+.place-chosen-tz { color: var(--text-muted); font-size: 0.82rem; }
+.place-chosen .link-btn { margin-left: auto; }
+
+.place-error {
+  margin-top: 0.8rem;
+  border-left: 3px solid #9b2c2c;
+  padding: 0.5rem 0 0.5rem 0.8rem;
+}
+.place-error-head {
+  font-weight: 600;
+  color: #9b2c2c;
+  margin-bottom: 0.25rem;
+}
+.place-error-text { font-size: 0.88rem; color: var(--text-dim); line-height: 1.45; }
+
+.place-candidates { margin-top: 0.9rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.place-candidate {
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  transition: border-color 0.2s, background 0.2s;
+}
+.place-candidate:hover { border-color: var(--accent); background: var(--surface); }
+.place-candidate-name { font-size: 0.95rem; color: var(--text); }
+.place-candidate-sub { font-size: 0.8rem; color: var(--text-muted); }
+
+.place-warning {
+  border-left: 3px solid var(--gold-dim);
+  padding-left: 0.7rem;
+}

@@ -1,6 +1,6 @@
 import React from 'react';
-import { GMT_CITIES, GMT_OPTIONS } from '../lib/cities';
 import { maskDate, maskTime } from '../lib/utils';
+import PlaceFields from './PlaceFields';
 
 // Виды ответа на вопрос о времени рождения.
 // Раньше здесь была галочка «не помню время», и при ней сайт молча считал
@@ -137,40 +137,7 @@ function PersonFields({ person, onChange, label }) {
         </div>
       </details>
 
-      <div className="field-label" style={{ marginTop: '1.25rem' }}>
-        В каком населённом пункте Вы родились?
-      </div>
-      <div className="city-row">
-        <input type="text" placeholder="Например, Санкт-Петербург"
-          value={person.city} disabled={person.noCity}
-          onChange={(e) => set('city', e.target.value)} />
-        <label className="checkbox-option checkbox-inline">
-          <input type="checkbox" checked={person.noCity}
-            onChange={(e) => set('noCity', e.target.checked)} />
-          Не помню
-        </label>
-      </div>
-
-      {(person.noCity || person.showGmt) && (
-        <>
-          <div className="inline-fields" style={{ marginTop: '1rem' }}>
-            <div className="field-col field-col-wide">
-              <div className="field-label">Часовой пояс предполагаемого места рождения</div>
-              <select value={person.gmt === undefined ? '3' : person.gmt}
-                onChange={(e) => { set('gmt', e.target.value); set('gmtChosen', true); }}>
-                {GMT_OPTIONS.map((v) => (
-                  <option key={v} value={v}>
-                    GMT {v >= 0 ? '+' + v : v}{(GMT_CITIES[String(v)]) ? ' – ' + GMT_CITIES[String(v)] : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <div className="hint-note">
-            Если не помните где родились, укажите часовой пояс предполагаемого места рождения
-          </div>
-        </>
-      )}
+      <PlaceFields person={person} onChange={onChange} />
     </div>
   );
 }

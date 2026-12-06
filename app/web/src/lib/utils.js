@@ -1,7 +1,8 @@
-// Вспомогательные функции: ключ пользователя, часовой пояс, маски ввода,
-// распознавание города (офлайн-справочник + Nominatim).
-
-import { CITY_CACHE, TZ_BY_CC } from './cities';
+// Вспомогательные функции: ключ пользователя, маски ввода.
+//
+// Распознавание города отсюда убрано: оно шло прямо из браузера, без страны,
+// и любой город мира получал московский часовой пояс. Теперь поиск делает
+// сервер (app/core/geocode.py), а здесь остались только чистые функции.
 
 function getUserKey() {
   let k = localStorage.getItem('goroskop_user_key');
@@ -12,24 +13,6 @@ function getUserKey() {
   return k;
 }
 
-// GMT-смещение → IANA-пояс (знак в Etc/GMT инвертирован)
-function gmtToTz(gmt) {
-  if (gmt === '' || gmt === undefined || gmt === null) return null;
-  const off = parseInt(gmt);
-  if (isNaN(off)) return null;
-  return 'Etc/GMT' + (off >= 0 ? '-' : '+') + Math.abs(off);
-}
-
-async function resolveCity(city) {
-  const c = (city || '').trim().toLowerCase().replace('ё', 'е');
-  if (CITY_CACHE[c]) return { lat: CITY_CACHE[c][0], lon: CITY_CACHE[c][1], tz: CITY_CACHE[c][2] };
-  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(city)}`, { headers: { 'Accept-Language': 'ru' } });
-  const arr = await r.json();
-  if (!arr.length) throw new Error('Не удалось распознать город. Уточните название.');
-  const cc = ((arr[0].address && arr[0].address.country_code) || 'ru').toLowerCase();
-  return { lat: parseFloat(arr[0].lat), lon: parseFloat(arr[0].lon), tz: TZ_BY_CC[cc] || 'Europe/Moscow' };
-}
-
 function emptyPerson() {
   return {
     date: '',
@@ -38,10 +21,14 @@ function emptyPerson() {
     timeAccuracy: 'exact',
     timeRange: 60,   // разброс в минутах для approx: 30 | 60 | 120
     dayPart: 'morning',
+    // Место рождения: три вида ответа.
+    // city   — человек ищет населённый пункт (place хранит выбранный вариант);
+    // timezone — помнит только часовой пояс;
+    // unknown  — не знает совсем (карта без домов и Асцендента).
     city: '',
-    noCity: false,
-    gmt: '3',
-    gmtChosen: false,
+    placeMode: 'city',
+    place: null,
+    tzName: 'Europe/Moscow',
     personalize: false,
   };
 }
@@ -62,4 +49,4 @@ function maskTime(raw) {
 }
 
 
-export { getUserKey, gmtToTz, resolveCity, emptyPerson, maskDate, maskTime };
+export { getUserKey, emptyPerson, maskDate, maskTime };

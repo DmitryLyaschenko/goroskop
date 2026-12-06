@@ -11,10 +11,19 @@ export default function ReadingView({ data }) {
   if (!data || !data.sections) return null;
 
   const signs = data.signs || {};
+  const placeNote = data.place_note;
   const note = data.time_note;
 
   return (
     <div className="reading-view">
+      {placeNote && (
+        <div className={placeNote.kind === 'timezone' ? 'time-note time-note-soft' : 'time-note'}>
+          <div className="time-note-head">{placeNote.headline}</div>
+          {(placeNote.lines || []).map((l, i) => (
+            <p key={i}>{l}</p>
+          ))}
+        </div>
+      )}
       {note && (
         <div className={note.kind === 'approx' ? 'time-note time-note-soft' : 'time-note'}>
           <div className="time-note-head">{note.headline}</div>

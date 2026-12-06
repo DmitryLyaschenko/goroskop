@@ -196,7 +196,8 @@ def _transition(prev_key: str | None, key: str, chart: dict) -> str:
 
 
 def build_reading(chart: dict, asc_reliable: bool = True,
-                  time_note: dict | None = None) -> dict:
+                  time_note: dict | None = None,
+                  place_note: dict | None = None) -> dict:
     """
     Собирает полный разбор из карты.
 
@@ -208,6 +209,10 @@ def build_reading(chart: dict, asc_reliable: bool = True,
     time_note — готовое предупреждение о качестве входных данных
     (см. app/core/time_input.py). Оно попадает и в ответ, и в сплошной
     текст, чтобы при копировании или печати оговорка не терялась.
+
+    place_note — то же про место рождения (см. app/core/place_input.py).
+    Идёт первой: если место неизвестно, это главная оговорка, потому что
+    от неё зависит, посчитаны ли дома и Асцендент вообще.
 
     Возвращает:
       title, intro, sections[] (заголовок, текст, связка, advice),
@@ -271,6 +276,9 @@ def build_reading(chart: dict, asc_reliable: bool = True,
 
     # Сплошной текст: то, что можно скопировать и читать подряд.
     parts = []
+    if place_note:
+        note_lines = [f"**{place_note['headline']}.**"] + list(place_note.get("lines") or [])
+        parts.append("\n\n".join(note_lines))
     if time_note:
         note_lines = [f"**{time_note['headline']}.**"] + list(time_note.get("lines") or [])
         parts.append("\n\n".join(note_lines))
@@ -291,7 +299,7 @@ def build_reading(chart: dict, asc_reliable: bool = True,
         elif s.get("link_suppressed"):
             block.append(
                 f"Связка с точкой «{s['link_suppressed']}» не приводится: "
-                f"для неё нужно точное время рождения."
+                f"для неё нужны точные время и место рождения."
             )
         block.append(f"Сильная сторона: {s['strength']}.")
         block.append(f"Уязвимое место: {s['risk']}.")
@@ -311,6 +319,7 @@ def build_reading(chart: dict, asc_reliable: bool = True,
         "sections": sections,
         "sections_count": len(sections),
         "time_note": time_note,
+        "place_note": place_note,
         "asc_reliable": asc_reliable,
         "text": text,
         "chars": len(text),

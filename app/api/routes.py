@@ -98,6 +98,12 @@ class BirthData(BaseModel):
     timezone: str = Field("Europe/Moscow", description="IANA timezone name, e.g. Europe/Moscow")
     latitude: Optional[float] = Field(None, ge=-90, le=90)
     longitude: Optional[float] = Field(None, ge=-180, le=180)
+    # Насколько известно время рождения:
+    # exact — точное, approx — приблизительное,
+    # part_of_day — только часть суток, unknown — не известно совсем.
+    time_accuracy: str = Field("exact", max_length=16)
+    time_range_minutes: Optional[int] = Field(None)
+    day_part: Optional[str] = Field(None, max_length=16)
     user_key: str = Field("", max_length=100)
 
     @model_validator(mode="after")
@@ -117,6 +123,37 @@ class BirthData(BaseModel):
             ZoneInfo(v)
         except (ZoneInfoNotFoundError, ValueError, TypeError):
             raise ValueError(f"неизвестный часовой пояс: {v!r}")
+        return v
+
+    @field_validator("time_accuracy")
+    @classmethod
+    def _check_accuracy(cls, v: str) -> str:
+        """Неизвестный вид точности — 422, а не тихое «считаем точным»."""
+        from app.core.time_input import ACCURACIES
+        if v not in ACCURACIES:
+            raise ValueError(f"неизвестный вид точности времени: {v!r}")
+        return v
+
+    @field_validator("time_range_minutes")
+    @classmethod
+    def _check_range(cls, v):
+        """Разброс времени — только из оговорённого набора (30, 60, 120 минут)."""
+        from app.core.time_input import RANGES
+        if v is None:
+            return v
+        if v not in RANGES:
+            raise ValueError(f"разброс времени должен быть одним из {RANGES}, получено {v!r}")
+        return v
+
+    @field_validator("day_part")
+    @classmethod
+    def _check_day_part(cls, v):
+        """Часть суток — только из известного набора."""
+        from app.core.time_input import DAY_PARTS
+        if v is None:
+            return v
+        if v not in DAY_PARTS:
+            raise ValueError(f"неизвестная часть суток: {v!r}")
         return v
 
 class CompatibilityRequest(BaseModel):
@@ -229,6 +266,92 @@ def _get_coords(data: BirthData) -> tuple[float, float]:
     lon = data.longitude if data.longitude is not None else 37.6176
     return lat, lon
 
+
+def _sign_of(chart: dict, point: str = "asc") -> Optional[str]:
+    """Знак угловой точки карты (Асцендент или MC) — или None, если времени нет."""
+    node = chart.get("ascendant" if point == "asc" else "mc")
+    if not node:
+        return None
+    parts = str(node.get("longitude_str", "")).split()
+    return parts[-1] if parts else None
+
+
+def _moon_sign_of(chart: dict) -> Optional[str]:
+    """Знак Луны. Нужен, чтобы честно сказать, могла ли она уехать в соседний знак."""
+    node = (chart.get("planets") or {}).get("Луна")
+    if not node:
+        return None
+    parts = str(node.get("longitude_str", "")).split()
+    return parts[-1] if parts else None
+
+
+def _reading_with_time(data: BirthData) -> dict:
+    """Разбор с учётом того, насколько известно время рождения.
+
+    Возвращает готовый ответ build_reading: с предупреждением о качестве
+    входных данных и без связки по Асценденту, если время недостоверно.
+    """
+    from app.core.time_input import (
+        normalize_accuracy, time_for_calc, asc_is_reliable,
+        edges, build_time_note, DAY_PARTS,
+    )
+
+    lat, lon = _get_coords(data)
+    accuracy = normalize_accuracy(data.time_accuracy, data.hour)
+    hour, minute = time_for_calc(data.hour, data.minute, accuracy, data.day_part)
+    asc_reliable = asc_is_reliable(accuracy)
+
+    chart = calculate_natal_chart(
+        year=data.year, month=data.month, day=data.day,
+        hour=hour, minute=minute,
+        tz_name=data.timezone, lat=lat, lon=lon,
+    )
+
+    asc_before = asc_after = None
+    moon_before = moon_after = None
+
+    def chart_at(h, m):
+        return calculate_natal_chart(
+            year=data.year, month=data.month, day=data.day,
+            hour=h, minute=m, tz_name=data.timezone, lat=lat, lon=lon,
+        )
+
+    if accuracy == "approx":
+        span = data.time_range_minutes or 60
+        (hb, mb, lb), (ha, ma, la) = edges(hour, minute or 0, span)
+        cb, ca = chart_at(hb, mb), chart_at(ha, ma)
+        asc_before = {"time": lb, "sign": _sign_of(cb)}
+        asc_after = {"time": la, "sign": _sign_of(ca)}
+        moon_before, moon_after = _moon_sign_of(cb), _moon_sign_of(ca)
+    elif accuracy == "part_of_day":
+        part = DAY_PARTS.get(data.day_part or "morning") or DAY_PARTS["morning"]
+        cb = chart_at(part["h_from"], 0)
+        ca = chart_at(part["h_to"] % 24, 0)
+        moon_before, moon_after = _moon_sign_of(cb), _moon_sign_of(ca)
+    elif accuracy == "unknown":
+        cb = chart_at(0, 0)
+        ca = chart_at(23, 0)
+        moon_before, moon_after = _moon_sign_of(cb), _moon_sign_of(ca)
+
+    time_note = build_time_note(
+        accuracy=accuracy,
+        calc_hour=hour,
+        calc_minute=minute,
+        range_minutes=data.time_range_minutes,
+        day_part=data.day_part,
+        asc_before=asc_before,
+        asc_after=asc_after,
+        moon_before=moon_before,
+        moon_after=moon_after,
+    )
+
+    result = build_reading(chart, asc_reliable=asc_reliable, time_note=time_note)
+    result["time_accuracy"] = accuracy
+    result["time_resolved"] = (
+        f"{hour:02d}:{(minute or 0):02d}" if hour is not None else None
+    )
+    return result
+
 # ---- Endpoints ----
 @router.post("/natal")
 async def natal(data: BirthData):
@@ -317,19 +440,12 @@ async def reading(data: BirthData):
     по порядку, связки между точками, переходы и итог. Одинаковый
     вход даёт одинаковый текст — это важно для проверки и для
     повторных запросов.
+
+    Если время рождения известно только приблизительно или неизвестно,
+    в ответе будет time_note — честное предупреждение о том, что именно
+    из-за этого потеряно (см. app/core/time_input.py).
     """
-    lat, lon = _get_coords(data)
-    chart = calculate_natal_chart(
-        year=data.year,
-        month=data.month,
-        day=data.day,
-        hour=data.hour,
-        minute=data.minute,
-        tz_name=data.timezone,
-        lat=lat,
-        lon=lon
-    )
-    result = build_reading(chart)
+    result = _reading_with_time(data)
     save_history(data.user_key, "reading", "", result["title"], result["text"])
     return result
 
@@ -342,22 +458,12 @@ async def reading_plain(data: BirthData):
     Нужен для копирования в буфер и для вставки в письмо: заголовки
     сфере идут отдельной строкой, звёздочек в тексте нет.
     """
-    lat, lon = _get_coords(data)
-    chart = calculate_natal_chart(
-        year=data.year,
-        month=data.month,
-        day=data.day,
-        hour=data.hour,
-        minute=data.minute,
-        tz_name=data.timezone,
-        lat=lat,
-        lon=lon
-    )
-    result = build_reading(chart)
+    result = _reading_with_time(data)
     return {
         "text": result["text"].replace("**", ""),
         "chars": result["chars"],
         "sections_count": result["sections_count"],
+        "time_note": result.get("time_note"),
     }
 
 

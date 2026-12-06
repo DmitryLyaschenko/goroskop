@@ -195,9 +195,19 @@ def _transition(prev_key: str | None, key: str, chart: dict) -> str:
     return TRANSITIONS.get(f"{a}-{b}", "")
 
 
-def build_reading(chart: dict) -> dict:
+def build_reading(chart: dict, asc_reliable: bool = True,
+                  time_note: dict | None = None) -> dict:
     """
     Собирает полный разбор из карты.
+
+    asc_reliable — можно ли опираться на Асцендент. Если время рождения
+    известно только как «утро» или неизвестно совсем, Асцендент
+    недостоверен: связку по нему не показываем, а в разделе остаётся
+    пометка, почему её нет.
+
+    time_note — готовое предупреждение о качестве входных данных
+    (см. app/core/time_input.py). Оно попадает и в ответ, и в сплошной
+    текст, чтобы при копировании или печати оговорка не терялась.
 
     Возвращает:
       title, intro, sections[] (заголовок, текст, связка, advice),
@@ -225,6 +235,14 @@ def build_reading(chart: dict) -> dict:
         if not card:
             continue
 
+        # Связка по углам карты (Асцендент, MC) существует только при
+        # известном времени рождения. Без него не выдаём её вовсе, чтобы
+        # человек не принял догадку за факт.
+        link_suppressed = None
+        if link_point in ("asc", "mc") and not asc_reliable:
+            link_suppressed = POINT_TITLE.get(link_point, link_point)
+            link_sign = None
+
         link_text = None
         if link_sign:
             try:
@@ -246,12 +264,16 @@ def build_reading(chart: dict) -> dict:
             "link_point": POINT_TITLE.get(link_point, link_point),
             "link_sign": link_sign,
             "link_text": link_text,
+            "link_suppressed": link_suppressed,
             "transition": _transition(prev_key, key, chart),
         })
         prev_key = key
 
     # Сплошной текст: то, что можно скопировать и читать подряд.
     parts = []
+    if time_note:
+        note_lines = [f"**{time_note['headline']}.**"] + list(time_note.get("lines") or [])
+        parts.append("\n\n".join(note_lines))
     if intro:
         parts.append(intro)
     for i, s in enumerate(sections):
@@ -265,6 +287,11 @@ def build_reading(chart: dict) -> dict:
             block.append(
                 f"Как это сочетается: {s['link_point']} в {s['link_sign']}. "
                 f"{s['link_text']}"
+            )
+        elif s.get("link_suppressed"):
+            block.append(
+                f"Связка с точкой «{s['link_suppressed']}» не приводится: "
+                f"для неё нужно точное время рождения."
             )
         block.append(f"Сильная сторона: {s['strength']}.")
         block.append(f"Уязвимое место: {s['risk']}.")
@@ -283,6 +310,8 @@ def build_reading(chart: dict) -> dict:
         "intro": intro,
         "sections": sections,
         "sections_count": len(sections),
+        "time_note": time_note,
+        "asc_reliable": asc_reliable,
         "text": text,
         "chars": len(text),
     }

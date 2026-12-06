@@ -31,7 +31,19 @@ async function resolveCity(city) {
 }
 
 function emptyPerson() {
-  return { date: '', time: '', timeKnown: true, city: '', noCity: false, gmt: '3', gmtChosen: false, personalize: false };
+  return {
+    date: '',
+    time: '',
+    // exact | approx | part_of_day | unknown
+    timeAccuracy: 'exact',
+    timeRange: 60,   // разброс в минутах для approx: 30 | 60 | 120
+    dayPart: 'morning',
+    city: '',
+    noCity: false,
+    gmt: '3',
+    gmtChosen: false,
+    personalize: false,
+  };
 }
 
 // Маска даты: ДД.ММ.ГГГГ (пользователь вводит только цифры)

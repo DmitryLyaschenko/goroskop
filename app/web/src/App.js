@@ -36,10 +36,19 @@ function App() {
     if (day < 1 || day > 31 || month < 1 || month > 12) throw new Error('Проверьте дату рождения.');
 
     let hour = null, minute = null;
-    if (p.timeKnown) {
+    const accuracy = p.timeAccuracy || 'exact';
+    if (accuracy === 'exact' || accuracy === 'approx') {
       const t = /^(\d{2})\.(\d{2})$/.exec(p.time || '');
-      if (t) { hour = parseInt(t[1]); minute = parseInt(t[2]); }
+      if (!t) {
+        throw new Error(accuracy === 'exact'
+          ? 'Укажите время рождения или выберите «не знаю совсем».'
+          : 'Укажите время, которое помните, или выберите другой вариант.');
+      }
+      hour = parseInt(t[1]); minute = parseInt(t[2]);
+      if (hour > 23 || minute > 59) throw new Error('Проверьте время рождения.');
     }
+    // Для «части суток» и «не знаю» время не передаём: сервер сам решит,
+    // что считать, и честно отметит в разборе, что именно потеряно.
 
     // Город и часовой пояс
     let lat = 55.7558, lon = 37.6176, tz = null;
@@ -63,6 +72,9 @@ function App() {
     return {
       year, month, day, hour, minute,
       timezone: tz, latitude: lat, longitude: lon,
+      time_accuracy: accuracy,
+      time_range_minutes: accuracy === 'approx' ? (p.timeRange || 60) : null,
+      day_part: accuracy === 'part_of_day' ? (p.dayPart || 'morning') : null,
       user_key: getUserKey(),
     };
   }
